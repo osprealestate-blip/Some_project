@@ -9,7 +9,7 @@ import { useT } from "./LangProvider";
 import VillaFigures from "./VillaFigures";
 
 /** The map card for a villa or townhouse cluster: the same glass sheet as the building card, but with cluster figures
- *  only (sales, price, bedroom mix, plot count) and a plain note that the dot is the middle of the project. */
+ *  only (sales, price, bedroom mix, plot count) and a plain note that the map position is the middle of the project. */
 export default function VillaClusterCard({ slug, name, kind, currency, fromFootprint, onClose }: { slug: string; name: string; kind: ClusterKind; currency: Currency; fromFootprint?: boolean; onClose: () => void }) {
   const t = useT();
   const [data, setData] = useState<VillaCardData | null | undefined>(undefined);
@@ -33,6 +33,9 @@ export default function VillaClusterCard({ slug, name, kind, currency, fromFootp
         </div>
         <button type="button" onClick={onClose} aria-label={t("Close")} className="shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20">{t("Close")}</button>
       </div>
+      <p className="mt-3 rounded-lg bg-amber-400/15 px-3 py-2 text-xs">
+        {t("The amber villas on the map are all one cluster: {name}. Its edge is an estimate from the plot count, so a villa at the border may be missing or included.", { name })}
+      </p>
       {fromFootprint && (
         <p className="mt-3 rounded-lg bg-amber-400/15 px-3 py-2 text-xs">
           {t("You tapped a building inside this project's area. We hold no figures for single villas, so these are for the whole project. The area is an estimate from the plot count.")}

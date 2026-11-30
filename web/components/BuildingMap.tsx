@@ -3,7 +3,7 @@
 import { pickFitPoints, planFit, verifyFit, DOCK_INSET, PHONE_SIDE, FIT_MAX_ZOOM, FIT_MIN_ZOOM } from "@/lib/mapFit";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import maplibregl, { type ExpressionSpecification, type FilterSpecification, type MapLayerMouseEvent } from "maplibre-gl";
+import maplibregl, { type ExpressionSpecification, type FilterSpecification, type LayerSpecification, type MapLayerMouseEvent } from "maplibre-gl";
 import { DEFAULT_CURRENCY, type Currency } from "@/config/currency";
 import { LAUNCH_CODES } from "@/lib/communities";
 import { areaAt } from "@/lib/areaHit";
@@ -42,7 +42,7 @@ import MapControls from "./MapControls";
 import MapModeSwitch, { type MapMode } from "./MapModeSwitch";
 import PlaceCard, { type Place } from "./PlaceCard";
 import VillaClusterCard from "./VillaClusterCard";
-import { clusterAt, clusterRadiusM, metresBetween, type ClusterKind } from "@/lib/villaCluster";
+import { clusterAt, clusterMembers, clusterReachM, metresBetween, VILLA_MAX_FOOTPRINT_M2, VILLA_MAX_HEIGHT_M, type ClusterKind } from "@/lib/villaCluster";
 import { tileHeight } from "@/lib/place";
 
 type Props = {
@@ -85,8 +85,15 @@ function square(lng: number, lat: number, half: number): GeoJSON.Polygon {
   return { type: "Polygon", coordinates: [[[lng - dLng, lat - dLat], [lng + dLng, lat - dLat], [lng + dLng, lat + dLat], [lng - dLng, lat + dLat], [lng - dLng, lat - dLat]]] };
 }
 
-/** Villa and townhouse clusters: one amber ring per project (never per villa), drawn above the buildings. */
-const VILLA_LAYERS = ["dpi-villas", "dpi-villas-halo"];
+/** Area of a lng/lat ring in square metres (flat approximation, fine for one building). */
+function ringAreaM2(ring: GeoJSON.Position[]): number {
+  let a = 0;
+  for (let i = 0; i < ring.length - 1; i++) a += (ring[i][0] * 100_900) * (ring[i + 1][1] * 110_574) - (ring[i + 1][0] * 100_900) * (ring[i][1] * 110_574);
+  return Math.abs(a) / 2;
+}
+
+/** Villa and townhouse clusters: one name per project (never per villa) and no dot; tapping the name or any villa selects the whole project. */
+const VILLA_LAYERS = ["dpi-villas"];
 type VillaPoint = { slug: string; name: string; kind: ClusterKind; lng: number; lat: number; plots?: number | null };
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
@@ -1037,17 +1044,22 @@ export default function BuildingMap({
       map.addLayer({ id: "dpi-selected-line", type: "line", source: "dpi-selected", layout: { "line-join": "round" }, paint: { "line-color": "#ecfeff", "line-width": 2.5, "line-opacity": 0.95 } });
     }
 
-    // Villa and townhouse clusters: a soft halo (the project covers an area) with a ring marker (the centre).
+    // Villa and townhouse clusters: no dot. The project is drawn as its name (text) and, once picked, as all its villas in amber.
+    // The name is also the tap target, and the invisible circle gives a finger-sized one.
     if (!map.getSource("dpi-villas")) {
+      const font = (map.getStyle().layers ?? []).find((l) => l.type === "symbol" && (l as LayerSpecification & { layout?: Record<string, unknown> }).layout?.["text-font"]) as
+        | (LayerSpecification & { layout?: Record<string, unknown> }) | undefined;
+      const textFont = (font?.layout?.["text-font"] as string[] | undefined) ?? ["Noto Sans Regular"];
       map.addSource("dpi-villas", { type: "geojson", data: EMPTY });
-      map.addLayer({ id: "dpi-villas-halo", type: "circle", source: "dpi-villas", minzoom: 10.5, paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 10.5, 8, 14, 20, 17, 34], "circle-color": "#f59e0b", "circle-opacity": 0.18, "circle-pitch-alignment": "map" } });
-      map.addLayer({ id: "dpi-villas", type: "circle", source: "dpi-villas", minzoom: 10.5, paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 10.5, 3.5, 14, 6.5, 17, 9],
-        "circle-color": "#ffffff", "circle-stroke-color": "#d97706", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 10.5, 2, 15, 3.5],
-        "circle-pitch-alignment": "viewport" } });
-      map.addLayer({ id: "dpi-villas-selected", type: "circle", source: "dpi-villas", filter: ["==", ["get", "slug"], ""], paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 10.5, 8, 14, 14, 17, 20], "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": CYAN, "circle-stroke-width": 3 } });
+      map.addLayer({ id: "dpi-villas", type: "circle", source: "dpi-villas", minzoom: 13, paint: {
+        "circle-radius": 16, "circle-color": "#ffffff", "circle-opacity": 0, "circle-pitch-alignment": "viewport" } });
+      // The small map on a cluster's own page has no card to open: it keeps one marker for the middle of the project.
+      map.addLayer({ id: "dpi-villas-focus", type: "circle", source: "dpi-villas", filter: ["==", ["get", "slug"], ""], paint: {
+        "circle-radius": 7, "circle-color": "#ffffff", "circle-stroke-color": "#d97706", "circle-stroke-width": 3, "circle-pitch-alignment": "viewport" } });
+      map.addLayer({ id: "dpi-villas-label", type: "symbol", source: "dpi-villas", minzoom: 14, layout: {
+        "text-field": ["get", "name"], "text-font": textFont, "text-size": ["interpolate", ["linear"], ["zoom"], 14, 11, 17, 14],
+        "text-max-width": 8, "text-padding": 4, "text-allow-overlap": false, "text-pitch-alignment": "viewport" }, paint: {
+        "text-color": "#92400e", "text-halo-color": "#ffffff", "text-halo-width": 1.6 } });
     }
 
     // Location mode: restrained straight lines to the nearest places, coloured by kind. Compared buildings get an amber outline.
@@ -1134,8 +1146,7 @@ export default function BuildingMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !styleGen) return;
-    if (map.getLayer("dpi-villas-selected")) map.setFilter("dpi-villas-selected", ["==", ["get", "slug"], villaSlug ?? ""]);
-    for (const l of [...VILLA_LAYERS, "dpi-villas-selected"]) if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", mode === "buildings" ? "visible" : "none");
+    for (const l of [...VILLA_LAYERS, "dpi-villas-label", "dpi-villas-focus"]) if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", mode === "buildings" ? "visible" : "none");
   }, [villaSlug, mode, styleGen]);
   // The footprints inside the selected project's area are tinted amber, so it is clear which buildings the card is about.
   useEffect(() => {
@@ -1148,28 +1159,37 @@ export default function BuildingMap({
       map.addLayer({ id: "villa-area-3d", type: "fill-extrusion", source: "villa-area", paint: {
         "fill-extrusion-color": "#f59e0b", "fill-extrusion-height": ["+", ["get", "h"], 0.6], "fill-extrusion-base": ["get", "b"], "fill-extrusion-opacity": 0.8 } }, map.getLayer("dpi-venues-3") ? "dpi-venues-3" : undefined);
     }
-    const radius = clusterRadiusM(villa.plots, villa.kind);
     let timer: ReturnType<typeof setTimeout> | null = null;
+    const reach = clusterReachM(villa.plots, villa.kind);
     const paint = () => {
       const src = map.getSource("villa-area") as maplibregl.GeoJSONSource | undefined;
       if (!src || !tileSourceRef.current || !map.getLayer("base-3d") || map.getZoom() < 14) return;
       const seen = new Set<string>();
-      const features: GeoJSON.Feature[] = [];
+      const found: { lng: number; lat: number; rings: GeoJSON.Position[][]; h: number; b: number }[] = [];
       // Every footprint in the loaded tiles (not only the padded part of the view that is above the card).
       const all = map.querySourceFeatures(tileSourceRef.current ?? "", { sourceLayer: "building", filter: ["!", ["has", "hide_3d"]] });
       for (const f of all) {
         const g = f.geometry;
         // One tile feature can hold many buildings (a MultiPolygon): test each building on its own.
         const polys: GeoJSON.Position[][][] = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+        const h = Number(f.properties?.render_height ?? 4);
+        if (h > VILLA_MAX_HEIGHT_M) continue; // a tower inside the area is not one of the villas
         for (const rings of polys) {
-          const [x, y] = rings[0][0];
-          if (metresBetween(x, y, villa.lng, villa.lat) > radius) continue;
+          const ring = rings[0];
+          const [x, y] = ring[0];
+          if (metresBetween(x, y, villa.lng, villa.lat) > reach + 60) continue;
           const key = `${x.toFixed(6)},${y.toFixed(6)}`;
           if (seen.has(key)) continue; // the same building cut by a tile edge, or listed in two tiles
           seen.add(key);
-          features.push({ type: "Feature", geometry: { type: "Polygon", coordinates: rings }, properties: { h: Number(f.properties?.render_height ?? 4), b: Number(f.properties?.render_min_height ?? 0) } });
+          if (ringAreaM2(ring) > VILLA_MAX_FOOTPRINT_M2) continue;
+          const n = Math.max(1, ring.length - 1);
+          const lng = ring.slice(0, n).reduce((a, p) => a + p[0], 0) / n, lat = ring.slice(0, n).reduce((a, p) => a + p[1], 0) / n;
+          found.push({ lng, lat, rings, h, b: Number(f.properties?.render_min_height ?? 0) });
         }
       }
+      // The whole project as one: every villa that belongs to it, not only the ones near the dot.
+      const mine = clusterMembers(villasRef.current, villa, found);
+      const features: GeoJSON.Feature[] = mine.map((m) => ({ type: "Feature", geometry: { type: "Polygon", coordinates: m.rings }, properties: { h: m.h, b: m.b } }));
       if (features.length === lastCount && map.getZoom() === lastZoom) return; // nothing new: do not redraw (setData would re-trigger idle)
       lastCount = features.length; lastZoom = map.getZoom();
       src.setData({ type: "FeatureCollection", features });
