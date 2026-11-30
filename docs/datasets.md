@@ -137,3 +137,19 @@ project's own towers compete, 3 earlier sales of the layout are now enough (was 
 Checked on the hosted data (apartment sales since 2025 placed from earlier sales, multi-tower projects only): 3 sales gives
 the right tower 95.1% of the time (1,961 of 2,061 picks) against 96.8% at 6 sales (1,564 of 1,615), and places about 28% more.
 Placed rents stay marked `size` and shown as "Estimated from unit size". Re-run `dpi match-buildings` to apply.
+
+## DLD exports of 27 Nov 2026 (buildings and land registry)
+
+Reviewed read-only on 30 Nov 2026. Neither file has owner, phone, ID or birth columns.
+
+| File | Rows | Notes |
+| --- | --- | --- |
+| `buildings_2026-11-27_17-42-55_0001.csv` | 259,717 | Same 46 columns as the 2 Nov file. 805 new property ids (699 villas, 106 buildings), 149 gone, some fields filled in (master project 566, floors 34, parcel 173). No building names or coordinates. `floors` and `bld_levels` disagree on 5,022 of 6,861 rows that have both, so only `floors` is used. |
+| `land_registry_2026-11-27_17-42-45_0001.csv` | 267,381 | One row per plot (`property_id` unique); 3,177 repeated (area, land number) pairs are sub-plots. `is_free_hold` 97% filled, `actual_area` 99.8% (a few absurd values, capped at 1,000,000 sqm), project name 35%, master project 42%. |
+
+Join (area, land number) finds a plot for 99.6% of buildings rows. About 88% of land registry rows resolve to a Dubai
+Municipality community by name; the rest are skipped, never guessed.
+
+`dpi import-plot-facts --land-registry <file> --dld-buildings <file> --source-date 2026-11-27` prints match counts
+(dry run). `--apply` writes `buildings.tenure` (`freehold` / `non_freehold`; DLD does not say which non-freehold kind),
+`plot_area_sqm` (only when one plot carries the number) and `elevator_count`. Show with source "DLD" and date 27 Nov 2026.
