@@ -32,7 +32,7 @@ function niceTicks(min: number, max: number, n = 4): number[] {
   return out;
 }
 
-/** One series over time: 2px line, gaps where a quarter has too few deals, crosshair tooltip, table view. */
+/** One series over time: 2px line joining the quarters with data (empty quarters are skipped), crosshair tooltip, table view. */
 export default function LineChart({ title, points: aedPoints, unit, countLabel = "deals", currency = DEFAULT_CURRENCY }: Props) {
   const t = useT();
   const points = useMemo(
@@ -54,11 +54,10 @@ export default function LineChart({ title, points: aedPoints, unit, countLabel =
     const x = (i: number) => M.left + (points.length === 1 ? (W - M.left - M.right) / 2 : (i * (W - M.left - M.right)) / (points.length - 1));
     const y = (v: number) => M.top + (1 - (v - y0) / (y1 - y0 || 1)) * (H - M.top - M.bottom);
     let d = "";
-    let pen = false;
+    // Join the quarters that have data; quarters with too few deals are skipped, not drawn as gaps.
     points.forEach((p, i) => {
-      if (p.value == null) { pen = false; return; }
-      d += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`;
-      pen = true;
+      if (p.value == null) return;
+      d += `${d ? "L" : "M"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`;
     });
     const years = points.map((p, i) => ({ i, p })).filter(({ p }) => p.period.slice(5, 7) === "01");
     return { ticks, x, y, d, years };
@@ -104,6 +103,9 @@ export default function LineChart({ title, points: aedPoints, unit, countLabel =
             <text key={p.period} x={geo.x(i)} y={H - 8} textAnchor="middle" fontSize={15} fill="var(--muted)">{p.period.slice(0, 4)}</text>
           ))}
           <path d={geo.d} fill="none" stroke="var(--series-1)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          {valid.length > 1 && valid.length < points.length && points.map((p, i) => p.value != null && (
+            <circle key={p.period} cx={geo.x(i)} cy={geo.y(p.value)} r={2.5} fill="var(--series-1)" />
+          ))}
           {valid.length === 1 && <circle cx={geo.x(points.indexOf(valid[0]))} cy={geo.y(valid[0].value)} r={4} fill="var(--series-1)" />}
           <circle cx={geo.x(lastIdx)} cy={geo.y(last.value!)} r={4} fill="var(--series-1)" stroke="var(--panel)" strokeWidth={2} />
           {hp && (
