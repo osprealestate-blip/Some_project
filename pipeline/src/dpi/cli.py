@@ -69,6 +69,11 @@ def main(argv: list[str] | None = None) -> int:
     fc.add_argument("--limit", type=int, default=100, help="how many buildings to look up (busiest first)")
     cb = sub.add_parser("classify-buildings", help="Residential, commercial, mixed, hotel or unknown for every building")
     cb.add_argument("--manual", type=Path, default=Path("db/seeds/manual_building_types.csv"))
+    pf = sub.add_parser("import-plot-facts", help="Tenure, plot area and elevators from the DLD land registry and buildings files (dry run unless --apply)")
+    pf.add_argument("--land-registry", type=Path, required=True)
+    pf.add_argument("--dld-buildings", type=Path, default=None)
+    pf.add_argument("--source-date", type=date.fromisoformat, required=True, help="YYYY-MM-DD of the DLD export")
+    pf.add_argument("--apply", action="store_true", help="write to the database (default is a read-only dry run)")
     sub.add_parser("compute-metrics", help="Trailing 12-month medians, yields and monthly series")
     sub.add_parser("rent-backtest", help="How often rents placed by unit size land in the right tower (read-only)")
     lp = sub.add_parser("load-pois", help="Nearby places: KHDA schools, DHA facilities, OpenStreetMap")
@@ -270,6 +275,13 @@ def main(argv: list[str] | None = None) -> int:
         with connect() as conn:
             print(building_use.run(conn, args.manual).render())
             print(building_kind.run(conn, args.manual).render())
+    elif args.cmd == "import-plot-facts":
+        from dpi.db import connect
+        from dpi.importers import plot_facts
+
+        with connect() as conn:
+            print(plot_facts.run(conn, args.land_registry, args.dld_buildings, args.source_date, _resolver(conn),
+                                 dry_run=not args.apply).render())
     elif args.cmd == "compute-metrics":
         from dpi.db import connect
         from dpi.metrics import compute
