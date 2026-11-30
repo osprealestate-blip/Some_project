@@ -1,11 +1,11 @@
 /** Finer building kinds written by `dpi classify-buildings` (see pipeline/src/dpi/matching/building_kind.py).
  *  A building with no evidence has no kind and shows nothing. Every label is shown with its source and confidence. */
-export const KINDS = ["apartments", "villas_townhouses", "hotel_apartments", "office", "retail", "warehouse_industrial", "commercial", "mixed_use",
+export const KINDS = ["apartments", "villas_townhouses", "hotel_apartments", "hotel", "office", "retail", "warehouse_industrial", "commercial", "mixed_use",
   "school", "hospital", "clinic", "police", "fire_station", "government", "fuel", "mosque"] as const;
 export type Kind = (typeof KINDS)[number];
 
 export const KIND_LABEL: Record<Kind, string> = {
-  apartments: "Apartment building", villas_townhouses: "Villas and townhouses", hotel_apartments: "Hotel apartments",
+  apartments: "Apartment building", villas_townhouses: "Villas and townhouses", hotel_apartments: "Hotel apartments", hotel: "Hotel",
   office: "Office building", retail: "Retail or shops", warehouse_industrial: "Warehouse or industrial", commercial: "Commercial",
   mixed_use: "Mixed-use", school: "School", hospital: "Hospital", clinic: "Clinic", police: "Police station",
   fire_station: "Fire station", government: "Government building", fuel: "Petrol station", mosque: "Mosque",
@@ -13,7 +13,7 @@ export const KIND_LABEL: Record<Kind, string> = {
 
 /** The kinds offered as map filters: the ones people look for, grouped on one row each in the menu. */
 export const KIND_FILTER_GROUPS: { title: string; kinds: Kind[] }[] = [
-  { title: "Homes", kinds: ["apartments", "villas_townhouses", "hotel_apartments"] },
+  { title: "Homes", kinds: ["apartments", "villas_townhouses", "hotel_apartments", "hotel"] },
   { title: "Work and shops", kinds: ["office", "retail", "warehouse_industrial"] },
   { title: "Public places", kinds: ["school", "hospital", "clinic", "police", "government", "mosque", "fuel"] },
 ];

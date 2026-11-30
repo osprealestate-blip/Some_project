@@ -147,7 +147,7 @@ where building_id is not null and building_match = 'project' group by 1, 2, 3
 """
 
 
-def run(conn, manual_csv: Path | None = None) -> ClassifyReport:
+def run(conn, manual_csv: Path | None = None, dry_run: bool = False) -> ClassifyReport:
     """Classify every building and store it. Safe to re-run; hand checks (source 'manual') are kept."""
     report = ClassifyReport()
     evidence: dict[int, Counter] = {}
@@ -180,6 +180,9 @@ def run(conn, manual_csv: Path | None = None) -> ClassifyReport:
             if placed:
                 report.placed[v.building_type] += 1
             updates.append((v.building_type, v.source, _json(v.basis), bid))
+        if dry_run:
+            conn.rollback()
+            return report
         cur.executemany("update buildings set building_type = %s, building_type_source = %s, "
                         "building_type_basis = %s::jsonb where id = %s", updates)
     conn.commit()

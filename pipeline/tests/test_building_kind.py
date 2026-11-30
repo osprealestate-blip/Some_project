@@ -70,3 +70,19 @@ def test_osm_civic_places_are_read():
     ]}
     got = {(p.category, p.subcategory, p.name) for p in read_osm(data)}
     assert got == {("civic", "fuel", "Petrol station"), ("civic", "mosque", "Masjid"), ("civic", "police", "Police")}
+
+
+def test_hotel_rooms_and_hotel_apartments_are_told_apart():
+    assert record_kind("Hotel Apartment", None, None) == "hotel_apartments"
+    assert record_kind("Hotel Rooms", None, "other") == "hotel"
+    assert record_kind("Hotel", None, None) == "hotel"
+    assert record_kind(None, "Hospitality", None) == "hotel"
+    assert osm_building_kind("hotel") == "hotel"
+
+
+def test_serviced_hotel_tower_selling_both_is_one_hotel_building():
+    v = classify_kind(C(hotel_apartments=473, hotel=361), "residential")
+    assert (v.kind, v.source, v.confidence) == ("hotel_apartments", "dld", "high")
+    assert classify_kind(C(hotel_apartments=2, hotel=30), "residential").kind == "hotel"
+    # a residential tower with a few hotel apartments stays an apartment building
+    assert classify_kind(C(apartments=80, hotel_apartments=5), "residential").kind == "apartments"
