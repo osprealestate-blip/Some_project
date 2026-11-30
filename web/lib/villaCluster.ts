@@ -40,7 +40,7 @@ export function bedLabel(rooms: number): string {
 }
 
 /** The plain "what is this dot" sentence, shown on every card and page. */
-export const CLUSTER_POINT_NOTE = "The dot marks the middle of the project, not a single villa.";
+export const CLUSTER_POINT_NOTE = "The map position is the middle of the project, not a single villa.";
 
 export const CLUSTER_SOURCE_LABEL: Record<string, string> = {
   "2gis": "2GIS map lookup",
@@ -66,14 +66,38 @@ export function metresBetween(lng1: number, lat1: number, lng2: number, lat2: nu
   return Math.hypot((lng1 - lng2) * 100_900, (lat1 - lat2) * 110_574);
 }
 
+/** How far from its point a cluster may claim buildings. The point comes from a map lookup and can sit off to one side of
+ *  the project, so the reach is half as far again as the plot-count radius, never beyond 600 m. */
+export function clusterReachM(plots: number | null | undefined, kind: ClusterKind = "villa"): number {
+  return Math.min(600, Math.round(clusterRadiusM(plots, kind) * 1.5));
+}
+
 /** The cluster whose area contains this point. When areas overlap, the one the point sits deepest inside (distance
- *  relative to its radius) wins. Null when the point is inside none. */
+ *  relative to its reach) wins. Null when the point is inside none. */
 export function clusterAt<T extends ClusterArea>(clusters: T[], lng: number, lat: number): T | null {
   let best: T | null = null, bestRatio = Infinity;
   for (const c of clusters) {
-    const r = clusterRadiusM(c.plots, c.kind);
-    const ratio = metresBetween(lng, lat, c.lng, c.lat) / r;
+    const ratio = metresBetween(lng, lat, c.lng, c.lat) / clusterReachM(c.plots, c.kind);
     if (ratio <= 1 && ratio < bestRatio) { best = c; bestRatio = ratio; }
   }
   return best;
+}
+
+/** A building outline's size, to tell a villa or townhouse from a tower or a warehouse. */
+export const VILLA_MAX_FOOTPRINT_M2 = 1500;
+export const VILLA_MAX_HEIGHT_M = 20;
+
+/** The footprints that make up the selected cluster, so the whole project is highlighted as one.
+ *  A footprint is the cluster's when the cluster is the one it sits deepest inside (so two neighbouring projects do not
+ *  take each other's villas). A villa cluster keeps only the nearest footprints up to its plot count (a few spare for
+ *  garages and annexes); a townhouse cluster has one footprint per block, so it is limited by reach alone. */
+export function clusterMembers<T extends { lng: number; lat: number }>(clusters: ClusterArea[], selected: ClusterArea, footprints: T[]): T[] {
+  const mine: { f: T; d: number }[] = [];
+  for (const f of footprints) {
+    const c = clusterAt(clusters, f.lng, f.lat);
+    if (c && c.slug === selected.slug) mine.push({ f, d: metresBetween(f.lng, f.lat, selected.lng, selected.lat) });
+  }
+  mine.sort((a, b) => a.d - b.d);
+  const cap = selected.kind === "villa" && selected.plots && selected.plots > 0 ? Math.ceil(selected.plots * 1.15) : Infinity;
+  return mine.slice(0, cap).map((m) => m.f);
 }

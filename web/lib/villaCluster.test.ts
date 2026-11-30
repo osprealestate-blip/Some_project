@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bedLabel, bedroomMix, clusterAt, clusterRadiusM, type ClusterRoomRow } from "./villaCluster";
+import { bedLabel, bedroomMix, clusterAt, clusterMembers, clusterRadiusM, clusterReachM, type ClusterRoomRow } from "./villaCluster";
 
 const row = (rooms: number, n: number): ClusterRoomRow => ({ rooms, sale_count_12m: n, sale_median_psf_12m: null, sale_median_price_12m: null, sale_median_size_12m: null, rent_count_12m: 0, rent_median_12m: null });
 
@@ -36,5 +36,19 @@ describe("cluster area", () => {
     expect(clusterAt([a, b], 55.2, 25.0)?.slug).toBe("a");
     expect(clusterAt([a, b], 55.2011, 25.0)?.slug).toBe("b"); // deeper inside b
     expect(clusterAt([a, b], 55.3, 25.0)).toBeNull();
+  });
+  it("reaches half as far again as the radius, never past 600 m", () => {
+    expect(clusterReachM(200)).toBe(Math.round(clusterRadiusM(200) * 1.5));
+    expect(clusterReachM(100000)).toBe(600);
+  });
+  it("selects the nearest footprints up to the plot count, and never a neighbour's", () => {
+    const a = { slug: "a", kind: "villa" as const, lng: 55.2, lat: 25.0, plots: 3 };
+    const b = { slug: "b", kind: "villa" as const, lng: 55.2012, lat: 25.0, plots: 3 };
+    const foot = (i: number, lng: number) => ({ id: i, lng, lat: 25.0 });
+    const fp = [foot(1, 55.2), foot(2, 55.2002), foot(3, 55.2003), foot(4, 55.2004), foot(5, 55.2005), foot(6, 55.2011), foot(7, 55.5)];
+    const got = clusterMembers([a, b], a, fp).map((f) => f.id);
+    expect(got).toEqual([1, 2, 3, 4]); // 3 plots + spare, nearest first; 6 belongs to b, 7 is outside
+    expect(clusterMembers([a, b], b, fp).map((f) => f.id)).toContain(6);
+    expect(clusterMembers([{ ...a, kind: "townhouse" }], { ...a, kind: "townhouse" }, fp).length).toBeGreaterThan(4); // no plot cap for blocks
   });
 });
