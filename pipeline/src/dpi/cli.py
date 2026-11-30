@@ -74,6 +74,12 @@ def main(argv: list[str] | None = None) -> int:
     pf.add_argument("--dld-buildings", type=Path, default=None)
     pf.add_argument("--source-date", type=date.fromisoformat, required=True, help="YYYY-MM-DD of the DLD export")
     pf.add_argument("--apply", action="store_true", help="write to the database (default is a read-only dry run)")
+    mj = sub.add_parser("municipality-join", help="Usage and completion year from the Dubai Municipality building files, joined by parcel (read-only dry run, writes a review CSV)")
+    mj.add_argument("--land-registry", type=Path, required=True)
+    mj.add_argument("--summary", type=Path, required=True, help="building_summary_information CSV")
+    mj.add_argument("--usages", type=Path, nargs="+", required=True, help="building_usages CSV parts")
+    mj.add_argument("--usage-lookup", type=Path, required=True, help="building_usages_lookup CSV")
+    mj.add_argument("--out", type=Path, default=Path("data/clean/municipality_join.csv"))
     sub.add_parser("compute-metrics", help="Trailing 12-month medians, yields and monthly series")
     sub.add_parser("rent-backtest", help="How often rents placed by unit size land in the right tower (read-only)")
     lp = sub.add_parser("load-pois", help="Nearby places: KHDA schools, DHA facilities, OpenStreetMap")
@@ -282,6 +288,14 @@ def main(argv: list[str] | None = None) -> int:
         with connect() as conn:
             print(plot_facts.run(conn, args.land_registry, args.dld_buildings, args.source_date, _resolver(conn),
                                  dry_run=not args.apply).render())
+    elif args.cmd == "municipality-join":
+        from dpi.db import connect
+        from dpi.importers import municipality_join
+
+        with connect() as conn:
+            print(municipality_join.run(conn, args.land_registry, args.summary, args.usages, args.usage_lookup, args.out,
+                                        _resolver(conn)).render())
+        print(f"Review CSV: {args.out}")
     elif args.cmd == "compute-metrics":
         from dpi.db import connect
         from dpi.metrics import compute
