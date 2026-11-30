@@ -1,6 +1,6 @@
 from collections import Counter
 
-from dpi.matching.building_kind import classify_kind, osm_building_kind, read_manual_kinds, record_kind
+from dpi.matching.building_kind import classify_kind, merge_evidence, osm_building_kind, read_manual_kinds, record_kind
 from dpi.load.pois import read_osm
 
 
@@ -86,3 +86,15 @@ def test_serviced_hotel_tower_selling_both_is_one_hotel_building():
     assert classify_kind(C(hotel_apartments=2, hotel=30), "residential").kind == "hotel"
     # a residential tower with a few hotel apartments stays an apartment building
     assert classify_kind(C(apartments=80, hotel_apartments=5), "residential").kind == "apartments"
+
+
+def test_sales_sub_type_beats_rent_type_for_hotels():
+    # Azizi Berton style: sales say Hotel Apartment, rent contracts say Hotel
+    ev = merge_evidence(C(hotel_apartments=40), C(hotel=60))
+    assert classify_kind(ev, "residential").kind == "hotel_apartments"
+    # sales say plain apartments: a rent "Hotel" does not turn the tower into a hotel
+    assert classify_kind(merge_evidence(C(apartments=30), C(hotel=25)), "residential").kind == "apartments"
+    # no sales kind at all: rents stand alone
+    assert classify_kind(merge_evidence(C(), C(hotel=5)), "residential").kind == "hotel"
+    # rent agrees with sales: added together
+    assert merge_evidence(C(hotel=3), C(hotel=4))["hotel"] == 7
