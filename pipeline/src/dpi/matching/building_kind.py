@@ -1,6 +1,6 @@
 """Finer building kind for every building page, written next to the coarse class by `dpi classify-buildings`.
 
-Kinds: apartments, villas_townhouses, hotel_apartments, office, retail, warehouse_industrial, commercial, mixed_use,
+Kinds: apartments, villas_townhouses, hotel_apartments, hotel, office, retail, warehouse_industrial, commercial, mixed_use,
 school, hospital, clinic, police, fire_station, government, fuel, mosque. No evidence = no kind (unknown), never a guess.
 
 Evidence, strongest first; every verdict carries its source, a confidence and the numbers it came from:
@@ -22,12 +22,13 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-KINDS = ("apartments", "villas_townhouses", "hotel_apartments", "office", "retail", "warehouse_industrial",
+KINDS = ("apartments", "villas_townhouses", "hotel_apartments", "hotel", "office", "retail", "warehouse_industrial",
          "mixed_use", "commercial", "school", "hospital", "clinic", "police", "fire_station", "government", "fuel", "mosque")
-DLD_KINDS = ("apartments", "villas_townhouses", "hotel_apartments", "office", "retail", "warehouse_industrial", "commercial")
+DLD_KINDS = ("apartments", "villas_townhouses", "hotel_apartments", "hotel", "office", "retail", "warehouse_industrial", "commercial")
 MIN_RECORDS = 3
 DOMINANT = 0.80
 HIGH_RECORDS = 10
+HOTEL_KINDS = ("hotel_apartments", "hotel")
 POI_RADIUS_M = 40
 POI_NEAR_M = 15
 
@@ -39,7 +40,8 @@ def record_kind(sub_type: str | None, usage: str | None, property_type: str | No
     ptype = (property_type or "").strip().lower()
     if sub:
         if "hotel" in sub:
-            return "hotel_apartments"
+            # "Hotel Apartment" is a flat in a serviced building; "Hotel Rooms" / "Hotel" are keys of a hotel.
+            return "hotel_apartments" if "apartment" in sub else "hotel"
         if any(w in sub for w in ("villa", "town house", "townhouse")):
             return "villas_townhouses"
         if "office" in sub:
@@ -53,7 +55,7 @@ def record_kind(sub_type: str | None, usage: str | None, property_type: str | No
         if any(w in sub for w in ("commercial", "clinic")):
             return "commercial"
     if use.startswith(("hospitality", "hotel")):
-        return "hotel_apartments"
+        return "hotel"
     if use.startswith(("industrial", "storage")):
         return "warehouse_industrial"
     if use.startswith(("office",)):
@@ -78,7 +80,7 @@ def osm_building_kind(tag: str | None) -> str | None:
         "house": "villas_townhouses", "detached": "villas_townhouses", "terrace": "villas_townhouses",
         "semidetached_house": "villas_townhouses", "villa": "villas_townhouses",
         "office": "office", "retail": "retail", "supermarket": "retail", "kiosk": "retail",
-        "warehouse": "warehouse_industrial", "industrial": "warehouse_industrial", "hotel": "hotel_apartments",
+        "warehouse": "warehouse_industrial", "industrial": "warehouse_industrial", "hotel": "hotel",
         "school": "school", "hospital": "hospital", "mosque": "mosque", "fire_station": "fire_station",
         "government": "government", "civic": "government", "public": "government",
     }.get(t)
@@ -101,9 +103,23 @@ class Verdict:
     basis: dict = field(default_factory=dict)
 
 
+def _merge_hotel(counts: Counter) -> Counter:
+    """A building that sells both hotel apartments and hotel rooms (a serviced hotel tower) is one hotel building,
+    not an unclear mix. Whichever of the two has more records names it; the totals are added together."""
+    ha, ho = counts.get("hotel_apartments", 0), counts.get("hotel", 0)
+    if not (ha and ho):
+        return counts
+    merged = Counter(counts)
+    keep, drop = ("hotel_apartments", "hotel") if ha >= ho else ("hotel", "hotel_apartments")
+    merged[keep] = ha + ho
+    merged[drop] = 0
+    return merged
+
+
 def classify_kind(counts: Counter, building_class: str | None, poi: dict | None = None, osm_tag: str | None = None) -> Verdict:
     """counts: DLD records per kind. poi: nearest matching place {kind, name, source, distance_m, approx, source_date}.
     Pure function; the coarse class (building_type) is only used to call a clear residential/commercial split mixed_use."""
+    counts = _merge_hotel(counts)
     total = sum(counts.get(k, 0) for k in DLD_KINDS)
     basis = {k: counts[k] for k in DLD_KINDS if counts.get(k)}
     if total >= MIN_RECORDS:
@@ -155,12 +171,22 @@ order by b.id, d
 """
 
 
+def _write_hotels(path: Path, rows: list) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["slug", "name", "kind", "source", "confidence", "has_map_position", "basis"])
+        w.writerows(sorted(rows, key=lambda r: (r[2], r[1] or "")))
+
+
 @dataclass
 class KindReport:
     buildings: int = 0
     by_kind: Counter = field(default_factory=Counter)
     by_source: Counter = field(default_factory=Counter)
     by_conf: Counter = field(default_factory=Counter)
+    hotels_placed: int = 0
+    hotels_unplaced: int = 0
 
     def render(self) -> str:
         n = self.buildings or 1
@@ -168,11 +194,12 @@ class KindReport:
         lines = [f"kinds: {typed} of {self.buildings} buildings typed ({100 * typed / n:.1f}%); the rest stay unlabelled"]
         lines += [f"  {k}: {v}" for k, v in sorted(((k, v) for k, v in self.by_kind.items() if k), key=lambda x: -x[1])]
         lines.append("source: " + ", ".join(f"{k} {v}" for k, v in sorted(self.by_source.items())))
+        lines.append(f"hotel / hotel apartment buildings: {self.hotels_placed} with a map position, {self.hotels_unplaced} without")
         lines.append("confidence: " + ", ".join(f"{k} {v}" for k, v in sorted(self.by_conf.items())))
         return "\n".join(lines)
 
 
-def run(conn, manual_csv: Path | None = None) -> KindReport:
+def run(conn, manual_csv: Path | None = None, dry_run: bool = False, hotel_csv: Path | None = None) -> KindReport:
     report = KindReport()
     evidence: dict[int, Counter] = {}
     dates: dict[int, str] = {}
@@ -196,9 +223,10 @@ def run(conn, manual_csv: Path | None = None) -> KindReport:
                                      "distance_m": dist, "approx": bool(approx), "source_date": sdate})
         manual = read_manual_kinds(manual_csv)
         cur.execute("select id, slug, osm_building, building_type, building_kind_source, building_kind, building_kind_confidence, "
-                    "building_kind_basis from buildings")
+                    "building_kind_basis, name_en, geom is not null from buildings")
         updates = []
-        for bid, slug, osm_tag, cls, src, cur_kind, cur_conf, cur_basis in cur.fetchall():
+        hotels = []
+        for bid, slug, osm_tag, cls, src, cur_kind, cur_conf, cur_basis, bname, placed in cur.fetchall():
             report.buildings += 1
             if slug in manual:
                 kind, note = manual[slug]
@@ -210,10 +238,19 @@ def run(conn, manual_csv: Path | None = None) -> KindReport:
                 if v.source == "dld" and dates.get(bid):
                     v.basis["source_date"] = dates[bid]
             report.by_kind[v.kind] += 1
+            if v.kind in HOTEL_KINDS:
+                report.hotels_placed += 1 if placed else 0
+                report.hotels_unplaced += 0 if placed else 1
+                hotels.append((slug, bname, v.kind, v.source, v.confidence, bool(placed), json.dumps(v.basis, sort_keys=True)))
             if v.kind:
                 report.by_source[v.source or "none"] += 1
                 report.by_conf[v.confidence or "none"] += 1
             updates.append((v.kind, v.source, v.confidence, json.dumps(v.basis, sort_keys=True), bid))
+        if hotel_csv:
+            _write_hotels(hotel_csv, hotels)
+        if dry_run:
+            conn.rollback()  # nothing is written
+            return report
         cur.executemany("update buildings set building_kind = %s, building_kind_source = %s, building_kind_confidence = %s, "
                         "building_kind_basis = %s::jsonb where id = %s", updates)
     conn.commit()

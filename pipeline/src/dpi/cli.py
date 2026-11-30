@@ -69,6 +69,8 @@ def main(argv: list[str] | None = None) -> int:
     fc.add_argument("--limit", type=int, default=100, help="how many buildings to look up (busiest first)")
     cb = sub.add_parser("classify-buildings", help="Residential, commercial, mixed, hotel or unknown for every building")
     cb.add_argument("--manual", type=Path, default=Path("db/seeds/manual_building_types.csv"))
+    cb.add_argument("--dry-run", action="store_true", help="count only: print the report and write nothing to the database")
+    cb.add_argument("--hotels-out", type=Path, default=None, help="write the hotel and hotel apartment buildings to this CSV")
     pf = sub.add_parser("import-plot-facts", help="Tenure, plot area and elevators from the DLD land registry and buildings files (dry run unless --apply)")
     pf.add_argument("--land-registry", type=Path, required=True)
     pf.add_argument("--dld-buildings", type=Path, default=None)
@@ -273,8 +275,10 @@ def main(argv: list[str] | None = None) -> int:
         from dpi.matching import building_kind, building_use
 
         with connect() as conn:
-            print(building_use.run(conn, args.manual).render())
-            print(building_kind.run(conn, args.manual).render())
+            print(building_use.run(conn, args.manual, dry_run=args.dry_run).render())
+            print(building_kind.run(conn, args.manual, dry_run=args.dry_run, hotel_csv=args.hotels_out).render())
+            if args.dry_run:
+                print("dry run: nothing was written to the database")
     elif args.cmd == "import-plot-facts":
         from dpi.db import connect
         from dpi.importers import plot_facts
