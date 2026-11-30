@@ -4,6 +4,7 @@ import { hasDatabase } from "@/lib/db";
 import { siteUrl } from "@/lib/site";
 import { masterSlug } from "@/lib/masterCommunities";
 import { clusterCommunityCodes, clusterMasterCounts, visibleClusterSlugs } from "@/lib/villaClusterQueries";
+import { developerSlugs } from "@/lib/developerQueries";
 import { masterCommunitySlugs, sitemapEntries, visibleBuildingSlugs, visibleCommunityCodes } from "@/lib/sitemap";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let codes: string[] = [];
   let masters: string[] = [];
   let clusters: string[] = [];
+  let devs: string[] = [];
   if (hasDatabase()) {
     try { [slugs, codes] = await Promise.all([visibleBuildingSlugs(), visibleCommunityCodes()]); } catch { /* list the fixed pages only */ }
     try { masters = await masterCommunitySlugs(); } catch { /* official areas only */ }
@@ -22,7 +24,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       masters = [...new Set([...masters, ...(await clusterMasterCounts()).map((c) => masterSlug(c.name))])];
     } catch { /* migration 0015 not applied yet */ }
     try { clusters = await visibleClusterSlugs(); } catch { /* migration 0014 not applied yet: no cluster pages */ }
+    devs = await developerSlugs();
   }
   const official = codes.length ? [...new Set([...LAUNCH_CODES, ...codes])] : LAUNCH_CODES;
-  return sitemapEntries(siteUrl(), slugs, [...official, ...masters], clusters);
+  return sitemapEntries(siteUrl(), slugs, [...official, ...masters], clusters, devs);
 }
