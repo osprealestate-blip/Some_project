@@ -11,6 +11,8 @@ import NearbyPanel from "@/components/NearbyPanel";
 import NoData from "@/components/NoData";
 import RoomsTable from "@/components/RoomsTable";
 import SourceNote from "@/components/SourceNote";
+import DeveloperRow from "@/components/DeveloperRow";
+import { buildingDeveloper } from "@/lib/developerQueries";
 import Term from "@/components/Term";
 import KeyTerms from "@/components/KeyTerms";
 import Section from "@/components/Section";
@@ -85,6 +87,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
     b.lng != null && b.lat != null ? schoolRatingCounts(b.lng, b.lat) : Promise.resolve([]),
     freshnessStamps(),
   ]);
+  const devInfo = await buildingDeveloper(b.project_id);
   const all = summaries.find((s) => s.rooms === -1);
   const noRent = all?.rent_median_12m == null && series.rentLevel == null;
   const periods = await activityPeriods(b.id).catch(() => null);
@@ -131,6 +134,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
         {b.floors ? ` · ${b.floors} floors` : ""}
         {b.unit_count ? ` · ${count(b.unit_count)} units` : ""}
       </p>
+      {devInfo && <DeveloperRow info={devInfo} />}
       {USE_NAME[b.building_type ?? ""] && (
         <p className="mt-1 text-xs text-[var(--muted)]" title={t("Use is taken from the property types in DLD sales and rent records.")}>
           <span className="rounded-full border border-[var(--border)] px-2 py-0.5">{t(USE_NAME[b.building_type!])}</span>

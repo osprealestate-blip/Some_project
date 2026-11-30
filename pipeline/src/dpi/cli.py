@@ -49,6 +49,13 @@ def main(argv: list[str] | None = None) -> int:
     ip.add_argument("path", type=Path)
     ip.add_argument("--source-date", type=date.fromisoformat, default=None,
                     help="date of the export (YYYY-MM-DD); read from the file name when left out")
+    ld = sub.add_parser("link-developers", help="Link projects to DLD developer ids and names (Projects file, sales files, optional Developers register); dry run unless --apply")
+    ld.add_argument("projects", type=Path, help="DLD Projects file (6 Jul 2026 or newer)")
+    ld.add_argument("--sales", type=Path, nargs="*", default=[], help="DLD sales part files: bridge from project name to project number")
+    ld.add_argument("--register", type=Path, default=None, help="DLD Developers register CSV (names the other developer ids)")
+    ld.add_argument("--aliases", type=Path, default=Path("db/seeds/developer_aliases.csv"), help="reviewed English names; only status=reviewed rows are used")
+    ld.add_argument("--source-date", type=date.fromisoformat, default=None, help="date of the Projects file (YYYY-MM-DD); read from the file name when left out")
+    ld.add_argument("--apply", action="store_true", help="write to the database (default is a dry run)")
     sc = sub.add_parser("import-service-charges", help="DLD Owners Association Service Charges CSV (Data Dubai) onto buildings")
     sc.add_argument("path", type=Path)
     sc.add_argument("--source-date", required=True, help="YYYY-MM-DD, the date the file was downloaded")
@@ -246,6 +253,18 @@ def main(argv: list[str] | None = None) -> int:
                     raise SystemExit("Give --source-date YYYY-MM-DD (no date in the file name).")
                 sd = date.fromisoformat(m.group(1))
             print(projects.import_pipeline(conn, args.path, _resolver(conn), sd))
+    elif args.cmd == "link-developers":
+        from dpi.db import connect
+        from dpi.importers import developers
+
+        sd = args.source_date
+        if sd is None:
+            m = re.search(r"(\d{4}-\d{2}-\d{2})", args.projects.name)
+            if not m:
+                raise SystemExit("Give --source-date YYYY-MM-DD (no date in the file name).")
+            sd = date.fromisoformat(m.group(1))
+        with connect() as conn:
+            print(developers.link_developers(conn, args.projects, args.sales, _resolver(conn), sd, args.register, args.aliases, args.apply))
     elif args.cmd == "import-service-charges":
         from dpi.db import connect
         from dpi.importers import service_charges
