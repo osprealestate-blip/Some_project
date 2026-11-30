@@ -232,12 +232,12 @@ def _upsert(cur, b_id: int, a: Association, method: str, source_date: str) -> No
 
 
 def import_file(conn, path: Path, source_date: str, review_out: Path, reviewed: Path | None = None,
-                dry_run: bool = False) -> Report:
+                dry_run: bool = False, exclude: frozenset[int] = frozenset()) -> Report:
     assocs = aggregate(read_rows(path))
     rep = Report(associations=len(assocs), usable=sum(1 for a in assocs.values() if a.complete))
     buildings = _load_buildings(conn)
-    res = match(buildings, assocs)
-    manual = read_review(reviewed) if reviewed else []
+    res = match([b for b in buildings if b.id not in exclude], assocs)
+    manual = [m for m in (read_review(reviewed) if reviewed else []) if m[0] not in exclude]
     with conn.cursor() as cur:
         for b, a in res.auto:
             if not dry_run:
