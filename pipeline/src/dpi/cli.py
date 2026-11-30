@@ -49,6 +49,13 @@ def main(argv: list[str] | None = None) -> int:
     ip.add_argument("path", type=Path)
     ip.add_argument("--source-date", type=date.fromisoformat, default=None,
                     help="date of the export (YYYY-MM-DD); read from the file name when left out")
+    ld = sub.add_parser("link-developers", help="Link projects to DLD developer ids and names (Projects file, sales files, optional Developers register); dry run unless --apply")
+    ld.add_argument("projects", type=Path, help="DLD Projects file (6 Jul 2026 or newer)")
+    ld.add_argument("--sales", type=Path, nargs="*", default=[], help="DLD sales part files: bridge from project name to project number")
+    ld.add_argument("--register", type=Path, default=None, help="DLD Developers register CSV (names the other developer ids)")
+    ld.add_argument("--aliases", type=Path, default=Path("db/seeds/developer_aliases.csv"), help="reviewed English names; only status=reviewed rows are used")
+    ld.add_argument("--source-date", type=date.fromisoformat, default=None, help="date of the Projects file (YYYY-MM-DD); read from the file name when left out")
+    ld.add_argument("--apply", action="store_true", help="write to the database (default is a dry run)")
     sc = sub.add_parser("import-service-charges", help="DLD Owners Association Service Charges CSV (Data Dubai) onto buildings")
     sc.add_argument("path", type=Path)
     sc.add_argument("--source-date", required=True, help="YYYY-MM-DD, the date the file was downloaded")
@@ -76,6 +83,12 @@ def main(argv: list[str] | None = None) -> int:
     pf.add_argument("--dld-buildings", type=Path, default=None)
     pf.add_argument("--source-date", type=date.fromisoformat, required=True, help="YYYY-MM-DD of the DLD export")
     pf.add_argument("--apply", action="store_true", help="write to the database (default is a read-only dry run)")
+    mj = sub.add_parser("municipality-join", help="Usage and completion year from the Dubai Municipality building files, joined by parcel (read-only dry run, writes a review CSV)")
+    mj.add_argument("--land-registry", type=Path, required=True)
+    mj.add_argument("--summary", type=Path, required=True, help="building_summary_information CSV")
+    mj.add_argument("--usages", type=Path, nargs="+", required=True, help="building_usages CSV parts")
+    mj.add_argument("--usage-lookup", type=Path, required=True, help="building_usages_lookup CSV")
+    mj.add_argument("--out", type=Path, default=Path("data/clean/municipality_join.csv"))
     sub.add_parser("compute-metrics", help="Trailing 12-month medians, yields and monthly series")
     sub.add_parser("rent-backtest", help="How often rents placed by unit size land in the right tower (read-only)")
     lp = sub.add_parser("load-pois", help="Nearby places: KHDA schools, DHA facilities, OpenStreetMap")
@@ -240,6 +253,18 @@ def main(argv: list[str] | None = None) -> int:
                     raise SystemExit("Give --source-date YYYY-MM-DD (no date in the file name).")
                 sd = date.fromisoformat(m.group(1))
             print(projects.import_pipeline(conn, args.path, _resolver(conn), sd))
+    elif args.cmd == "link-developers":
+        from dpi.db import connect
+        from dpi.importers import developers
+
+        sd = args.source_date
+        if sd is None:
+            m = re.search(r"(\d{4}-\d{2}-\d{2})", args.projects.name)
+            if not m:
+                raise SystemExit("Give --source-date YYYY-MM-DD (no date in the file name).")
+            sd = date.fromisoformat(m.group(1))
+        with connect() as conn:
+            print(developers.link_developers(conn, args.projects, args.sales, _resolver(conn), sd, args.register, args.aliases, args.apply))
     elif args.cmd == "import-service-charges":
         from dpi.db import connect
         from dpi.importers import service_charges
@@ -286,6 +311,14 @@ def main(argv: list[str] | None = None) -> int:
         with connect() as conn:
             print(plot_facts.run(conn, args.land_registry, args.dld_buildings, args.source_date, _resolver(conn),
                                  dry_run=not args.apply).render())
+    elif args.cmd == "municipality-join":
+        from dpi.db import connect
+        from dpi.importers import municipality_join
+
+        with connect() as conn:
+            print(municipality_join.run(conn, args.land_registry, args.summary, args.usages, args.usage_lookup, args.out,
+                                        _resolver(conn)).render())
+        print(f"Review CSV: {args.out}")
     elif args.cmd == "compute-metrics":
         from dpi.db import connect
         from dpi.metrics import compute

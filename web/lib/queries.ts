@@ -479,9 +479,11 @@ export async function mapBuildings(): Promise<MapFeature[]> {
   return query<MapFeature>(
     `select b.slug, b.name_en as name, coalesce(c.name_common, c.name_official) as community,
             ST_X(ST_PointOnSurface(b.geom)) as lng, ST_Y(ST_PointOnSurface(b.geom)) as lat,
+            -- A building with only a point position is drawn as a 32 m square block (not a round column, which read as a
+            -- dot): the point is exact enough for 'here', the outline is not known, and the map shows it see-through.
             ST_AsGeoJSON(case when ST_Dimension(b.geom) = 2
                               then ST_Buffer(ST_SimplifyPreserveTopology(b.geom, 0.000005)::geography, 2.5)::geometry
-                              else ST_Buffer(ST_PointOnSurface(b.geom)::geography, 13, 'quad_segs=2')::geometry end, 6) as footprint,
+                              else ST_Envelope(ST_Buffer(ST_PointOnSurface(b.geom)::geography, 16)::geometry) end, 6) as footprint,
             -- The taller of the OSM height and the DLD floor count: OSM often outlines only the podium, with the tower
             -- drawn as a separate part. At least 12 m, so a coloured block never hides inside the grey basemap one.
             greatest(coalesce(greatest(b.height_m, b.floors * 3.4), 30), 12)::float8 as height,

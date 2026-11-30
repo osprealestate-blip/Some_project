@@ -153,3 +153,20 @@ Municipality community by name; the rest are skipped, never guessed.
 `dpi import-plot-facts --land-registry <file> --dld-buildings <file> --source-date 2026-11-27` prints match counts
 (dry run). `--apply` writes `buildings.tenure` (`freehold` / `non_freehold`; DLD does not say which non-freehold kind),
 `plot_area_sqm` (only when one plot carries the number) and `elevator_count`. Show with source "DLD" and date 27 Nov 2026.
+
+## Dubai Municipality building files (26 Oct 2026)
+
+Reviewed read-only on 30 Nov 2026 (see `findings/municipality-building-files-2026-11-30.md` in the project files).
+No personal columns. These are municipality building ids, not DLD `property_id`s, so the only link to our buildings is
+the parcel: our (community, land number) -> `land_registry.parcel_id` -> `building_summary_information.parcel_id`.
+
+| File | Rows | Use |
+| --- | --- | --- |
+| `building_summary_information_2026-10-26_15-45-26_0001.csv` | 536,946 | Type, status, usage text, construction year (36% filled), lifts, floors, parcel. |
+| `building_usages_2026-10-26_15-44-48_000{1,2}.csv` | 1,078,662 | building_id + usage_id, decoded by `building_usages_lookup` (21 ids; the lookup spells "Resedential"). |
+| `project_building_information_*`, `buildings_2026-07-15_*` | 208,946 / 918,591 | Not used: no matching ids / older and thinner. |
+
+`dpi municipality-join` (dry run, writes only a review CSV): a building gets usage only when it is alone on its plot
+and every live multi-storey record on the parcel agrees; a completion year only when exactly one record exists and the
+year is 1960 to 2026. Show with source "Dubai Municipality" and date 26 Oct 2026. Municipality floor counts disagree
+with DLD, so they are never written over `floors`.
