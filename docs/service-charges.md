@@ -11,6 +11,7 @@ Licence; keep the source line on every figure). Findings and profile: `findings/
    Links a building only when exactly one association and one building share the same canonical name. Everything
    near-but-not-exact goes to `data/clean/service_charge_review.csv`; put `y` in `accept` on the right rows and re-run
    with `--reviewed data/clean/service_charge_review.csv`.
+   Add `--exclude 1634,1694,3320` (building ids checked wrong or unsure, 2026-11-30) to leave them out.
 4. `dpi push-public ...` copies the usable rows to the hosted database.
 
 ## Rules in the code

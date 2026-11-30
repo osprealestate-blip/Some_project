@@ -202,9 +202,18 @@ class Report:
     reviewed: int = 0
     review_rows: int = 0
     unmatched: int = 0
+    dry_run_note: str = ""
+    usable_auto: int = 0
+    buildings: int = 0
+    sales_covered: int = 0
+    sales_total: int = 0
 
     def render(self) -> str:
-        return (f"{self.associations} residential associations with a {MIN_YEAR}+ budget ({self.usable} usable). "
+        extra = ""
+        if self.buildings:
+            extra = (f" DRY RUN, nothing written. Of {self.buildings} buildings, {self.auto} exact links ({self.usable_auto} with a usable figure) "
+                     f"covering {self.sales_covered} of {self.sales_total} matched sales.")
+        return extra + (f"{self.associations} residential associations with a {MIN_YEAR}+ budget ({self.usable} usable). "
                 f"Linked {self.auto} by exact name and {self.reviewed} from the review file; "
                 f"{self.review_rows} candidate rows to review, {self.unmatched} buildings with no candidate.")
 
@@ -222,21 +231,37 @@ def _upsert(cur, b_id: int, a: Association, method: str, source_date: str) -> No
          json.dumps({k: round(v, 2) for k, v in sorted(a.cats.items())}), a.complete, method, SOURCE, source_date))
 
 
-def import_file(conn, path: Path, source_date: str, review_out: Path, reviewed: Path | None = None) -> Report:
+def import_file(conn, path: Path, source_date: str, review_out: Path, reviewed: Path | None = None,
+                dry_run: bool = False, exclude: frozenset[int] = frozenset()) -> Report:
     assocs = aggregate(read_rows(path))
     rep = Report(associations=len(assocs), usable=sum(1 for a in assocs.values() if a.complete))
     buildings = _load_buildings(conn)
-    res = match(buildings, assocs)
-    manual = read_review(reviewed) if reviewed else []
+    res = match([b for b in buildings if b.id not in exclude], assocs)
+    manual = [m for m in (read_review(reviewed) if reviewed else []) if m[0] not in exclude]
     with conn.cursor() as cur:
         for b, a in res.auto:
-            _upsert(cur, b.id, a, "exact", source_date)
+            if not dry_run:
+                _upsert(cur, b.id, a, "exact", source_date)
         rep.auto = len(res.auto)
         for b_id, aid in manual:
             if aid in assocs:
-                _upsert(cur, b_id, assocs[aid], "reviewed", source_date)
+                if not dry_run:
+                    _upsert(cur, b_id, assocs[aid], "reviewed", source_date)
                 rep.reviewed += 1
-    conn.commit()
+        if dry_run:
+            ids = [b.id for b, a in res.auto if a.complete]
+            rep.usable_auto = len(ids)
+            cur.execute("select count(*) from buildings")
+            rep.buildings = cur.fetchone()[0]
+            if ids:
+                cur.execute("select count(*) from transactions where building_id = any(%s)", (ids,))
+                rep.sales_covered = cur.fetchone()[0]
+            cur.execute("select count(*) from transactions where building_id is not null")
+            rep.sales_total = cur.fetchone()[0]
+    if dry_run:
+        conn.rollback()
+    else:
+        conn.commit()
     linked = {b.id for b, _ in res.auto} | {b for b, _ in manual}
     todo = [r for r in res.review if r["building_id"] not in linked]
     write_review(todo, review_out)

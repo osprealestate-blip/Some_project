@@ -54,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--source-date", required=True, help="YYYY-MM-DD, the date the file was downloaded")
     sc.add_argument("--review-out", type=Path, default=Path("data/clean/service_charge_review.csv"))
     sc.add_argument("--reviewed", type=Path, default=None, help="the review CSV with accept = y on the rows to link")
+    sc.add_argument("--exclude", default="", help="comma-separated building ids never to link (checked wrong or unsure)")
+    sc.add_argument("--dry-run", action="store_true", help="match and report, write nothing to the database (still writes the review CSV)")
     im = sub.add_parser("import-images", help="Bulk building photos from a manifest CSV (stored hidden until approved)")
     im.add_argument("manifest", type=Path)
     im.add_argument("--approve", action="store_true", help="make the imported images visible straight away")
@@ -236,7 +238,8 @@ def main(argv: list[str] | None = None) -> int:
         from dpi.importers import service_charges
 
         with connect() as conn:
-            print(service_charges.import_file(conn, args.path, args.source_date, args.review_out, args.reviewed).render())
+            print(service_charges.import_file(conn, args.path, args.source_date, args.review_out, args.reviewed, args.dry_run,
+                                                frozenset(int(x) for x in args.exclude.split(',') if x.strip())).render())
         print(f"Review candidates: {args.review_out} (put y in the accept column, then re-run with --reviewed {args.review_out})")
     elif args.cmd == "import-images":
         from dpi import images
