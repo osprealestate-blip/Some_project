@@ -16,6 +16,7 @@ PLAN: list[tuple[str, str]] = [
     ("communities", "true"),
     ("projects", "community_id in (select id from communities where %(all_struct)s or dm_code = any(%(codes)s))"),
     ("dld_projects", "community_id in (select id from communities where %(all_struct)s or dm_code = any(%(codes)s))"),
+    ("dld_project_snapshots", "project_number in (select project_number from dld_projects)"),
     ("buildings", "community_id in (select id from communities where %(all_struct)s or dm_code = any(%(codes)s))"),
     ("building_aliases", "community_id in (select id from communities where %(all_struct)s or dm_code = any(%(codes)s))"),
     ("building_images", "approved and building_id in (select b.id from buildings b join communities c on c.id = b.community_id "
