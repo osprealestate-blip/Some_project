@@ -3,6 +3,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import ChatSheet from "@/components/ChatSheet";
 import { siteUrl } from "@/lib/site";
 import { LangPage, LangProvider } from "@/components/LangProvider";
 import { dirOf, makeT } from "@/lib/i18n";
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <SiteHeader />
           <div id="main" tabIndex={-1} className="flex-1 outline-none"><LangPage>{children}</LangPage></div>
           <SiteFooter />
+          <ChatSheet />
         </LangProvider>
       </body>
     </html>
