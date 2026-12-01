@@ -81,7 +81,8 @@ export type MasterPage = {
   /** False when the figure tables are missing on this database. */
   figures: boolean;
   areas: { code: string; name: string; buildings: number }[];
-  developers: { name: string; buildings: number }[];
+  /** Developers DLD names for the projects here (verified only; the master developer is not listed as one). slug links to /developer/[slug]. */
+  developers: { name: string; slug?: string; buildings: number }[];
   buildings: MasterBuilding[];
 };
 
@@ -130,12 +131,12 @@ export async function masterPage(name: string): Promise<MasterPage> {
         where b.master_community = $1 and b.match_confidence >= $2 and c.dm_code is not null group by 1, 2 order by 3 desc, 2`,
       [name, MIN_CONFIDENCE],
     ),
-    query<{ name: string; buildings: number }>(
-      `select p.developer_name as name, count(*)::int as buildings
-         from buildings b join projects p on p.id = b.project_id
-        where b.master_community = $1 and b.match_confidence >= $2 and p.developer_name is not null group by 1 order by 2 desc, 1 limit 4`,
+    query<{ name: string; slug: string; buildings: number }>(
+      `select d.name, d.slug, count(distinct b.id)::int as buildings
+         from buildings b join projects p on p.id = b.project_id join developers d on d.id = p.developer_id
+        where b.master_community = $1 and b.match_confidence >= $2 and d.slug is not null group by 1, 2 order by 3 desc, 1 limit 4`,
       [name, MIN_CONFIDENCE],
-    ).catch(() => [] as { name: string; buildings: number }[]),
+    ).catch(() => [] as { name: string; slug: string; buildings: number }[]),
   ]);
   let summaries: CommunitySummary[] = [];
   let series: MasterPage["series"] = { sales: [], rents: [] };
