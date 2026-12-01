@@ -48,7 +48,6 @@ export default async function MasterCommunityPage({ name }: { name: string }) {
   const midYield = yields.length ? yields[Math.floor((yields.length - 1) / 2)] : null;
   const conversionNote = getConversionNote(currency);
   const oneArea = areas.length === 1 ? areas[0] : null;
-  const dev = developers.map((d) => d.name).join(", ");
 
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "Communities", item: "/communities" },
@@ -67,10 +66,10 @@ export default async function MasterCommunityPage({ name }: { name: string }) {
         {placed > 0 && <> · {t("{n} on the map", { n: count(placed) })}</>}
         {clusters.length > 0 && <> · {t("{n} villa and townhouse clusters", { n: count(clusters.length) })}</>}
       </p>
-      {(areas.length > 0 || dev) && (
+      {(areas.length > 0 || developers.length > 0) && (
         <p className="mt-1 max-w-2xl text-xs text-[var(--muted)]">
           {areas.length > 0 && <>{t("Official areas")}: {areas.map((a) => `${a.name} (${a.code})`).join(", ")}. </>}
-          {dev && <>{t("Main developers")}: {dev}.</>}
+          {developers.length > 0 && <>{t("Main developers")}: {developers.map((d, i) => <span key={d.name}>{i > 0 ? ", " : ""}{d.slug ? <Link className="link" href={`/developer/${d.slug}`}>{d.name}</Link> : d.name}</span>)} (DLD Projects file).</>}
         </p>
       )}
 
