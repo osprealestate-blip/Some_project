@@ -2,6 +2,7 @@ import SourceNote from "@/components/SourceNote";
 import SupplyTimeline from "@/components/SupplyTimeline";
 import { count, day, pct } from "@/lib/format";
 import { handoverSummary, type ConstructionProject } from "@/lib/queries";
+import { dateRevision, monthsPast } from "@/lib/revision";
 
 /** Date of the DLD Projects export we loaded (docs/datasets.md). Update when the file is refreshed. */
 const PROJECTS_FILE_DATE = "2026-07-06";
@@ -15,6 +16,7 @@ export default function ConstructionProjects({ rows }: { rows: ConstructionProje
   const s = handoverSummary(rows, new Date());
   const by = (st: string) => rows.filter((r) => r.dld_status === st).length;
   const shown = rows.slice(0, 12);
+  const today = new Date();
   return (
     <section className="mt-8">
       <h2 className="text-base font-semibold">Projects under construction and off-plan</h2>
@@ -35,6 +37,14 @@ export default function ConstructionProjects({ rows }: { rows: ConstructionProje
               {r.percent_completed != null ? `${pct(r.percent_completed / 100, 0)} built. ` : ""}
               {r.no_of_units ? `${count(r.no_of_units)} units filed${r.no_of_buildings ? ` in ${count(r.no_of_buildings)} ${r.no_of_buildings === 1 ? "building" : "buildings"}` : ""}. ` : ""}
               {r.completion_date ? `Date on file: ${day(r.completion_date)}.` : "No date on file."}
+              {(() => {
+                const rev = dateRevision({ date: r.completion_date }, r.earlier_date ? { date: r.earlier_date, sourceDate: r.earlier_source_date ?? "" } : null);
+                const m = monthsPast(r.completion_date, today);
+                return (<>
+                  {rev ? ` Revised: DLD filed ${day(rev.earlierDate)} in its ${day(rev.earlierSourceDate)} file.` : ""}
+                  {m != null && r.dld_status !== "FINISHED" ? ` Date passed ${m < 1 ? "less than a month" : `${m} ${m === 1 ? "month" : "months"}`} ago, not marked finished by DLD.` : ""}
+                </>);
+              })()}
             </div>
           </li>
         ))}

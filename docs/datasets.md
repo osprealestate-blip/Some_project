@@ -122,6 +122,12 @@ by `area_name_en`. This is what lists off-plan launches that have no sales yet o
 `no_of_units` and `no_of_buildings` (units filed for the project, not units left for sale). Dates shown are `project_end_date`
 (planned end), or `completion_date` when that is all there is. Re-run `dpi push-public` to copy the table to the hosted database.
 
+`dld_project_snapshots` (migration 0018) keeps each load's dates (end/completion date, status, % built) by `project_number` and file date. The
+Projects file holds one snapshot, so a past date can only be revised or delayed once a later file is loaded; pass the right `--source-date` on
+`dpi import-projects`. Community pages show "Revised: DLD filed X in its <date> file" only when two snapshots disagree, and "Date passed N months
+ago, not marked finished" for unfinished projects. No cause is stated, no developer score. DLD seems to overwrite the planned date when a project
+finishes, so delays on finished projects cannot be measured from this file. Developer-website handover claims are not used (CLAUDE.md rule).
+
 ## Showing anonymous sale rows (licence check, 2026-11-16)
 
 Building pages list individual sales as date, bedrooms, size, price, price per sq ft and ready/off-plan status. No unit numbers, floors,

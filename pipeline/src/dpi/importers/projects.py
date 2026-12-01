@@ -75,6 +75,13 @@ def import_pipeline(conn, path: Path, resolver, source_date: date) -> str:
     with path.open(newline="", encoding="utf-8-sig") as f:
         rows, skipped = parse_pipeline(csv.DictReader(f), resolver, source_date)
     with conn.cursor() as cur:
+        # Keep this load's dates before the table is replaced, so later loads can show a revision (migration 0018).
+        # Same file date again replaces that day's rows, so re-running is safe.
+        cur.executemany(
+            "insert into dld_project_snapshots (project_number, source_date, dld_status, percent_completed, end_date, completion_date) "
+            "values (%s,%s,%s,%s,%s,%s) on conflict (project_number, source_date) do update set dld_status = excluded.dld_status, "
+            "percent_completed = excluded.percent_completed, end_date = excluded.end_date, completion_date = excluded.completion_date",
+            [(r[0], r[12], r[5], r[6], r[8], r[9]) for r in rows])
         cur.execute("truncate dld_projects")
         cur.executemany(
             "insert into dld_projects (project_number, community_id, name, master_project, developer_name, dld_status, "
