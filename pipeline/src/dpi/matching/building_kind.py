@@ -116,6 +116,19 @@ def _merge_hotel(counts: Counter) -> Counter:
     return merged
 
 
+def merge_evidence(sales: Counter, rents: Counter) -> Counter:
+    """Sales sub-types win over rent types. A rent record that says hotel or hotel apartment counts only when the
+    sales of the same building do not contradict it: with sales, a hotel kind from rents is kept only if sales
+    show that same hotel kind. Without any sales kind, rents stand alone. Other rent kinds are added as before."""
+    sales_total = sum(sales.get(k, 0) for k in DLD_KINDS)
+    out = Counter(sales)
+    for k, n in rents.items():
+        if k in HOTEL_KINDS and sales_total and not sales.get(k):
+            continue
+        out[k] += n
+    return out
+
+
 def classify_kind(counts: Counter, building_class: str | None, poi: dict | None = None, osm_tag: str | None = None) -> Verdict:
     """counts: DLD records per kind. poi: nearest matching place {kind, name, source, distance_m, approx, source_date}.
     Pure function; the coarse class (building_type) is only used to call a clear residential/commercial split mixed_use."""
@@ -201,20 +214,21 @@ class KindReport:
 
 def run(conn, manual_csv: Path | None = None, dry_run: bool = False, hotel_csv: Path | None = None) -> KindReport:
     report = KindReport()
-    evidence: dict[int, Counter] = {}
+    sale_ev: dict[int, Counter] = {}
+    rent_ev: dict[int, Counter] = {}
     dates: dict[int, str] = {}
     with conn.cursor() as cur:
         cur.execute(_SALES)
         for bid, ptype, usage, sub, n, d in cur.fetchall():
             k = record_kind(sub, usage, ptype)
             if k:
-                evidence.setdefault(bid, Counter())[k] += n
+                sale_ev.setdefault(bid, Counter())[k] += n
                 dates[bid] = max(dates.get(bid, ""), d or "")
         cur.execute(_RENTS)
         for bid, usage, sub, n, d in cur.fetchall():
             k = record_kind(sub, usage, None)
             if k:
-                evidence.setdefault(bid, Counter())[k] += n
+                rent_ev.setdefault(bid, Counter())[k] += n
                 dates[bid] = max(dates.get(bid, ""), d or "")
         nearest: dict[int, dict] = {}
         cur.execute(_POIS, (POI_RADIUS_M, [f"{c}/{s}" for c, s in POI_KINDS]))
@@ -234,7 +248,7 @@ def run(conn, manual_csv: Path | None = None, dry_run: bool = False, hotel_csv: 
             elif src == "manual":
                 v = Verdict(cur_kind, "manual", cur_conf, cur_basis or {})
             else:
-                v = classify_kind(evidence.get(bid, Counter()), cls, nearest.get(bid), osm_tag)
+                v = classify_kind(merge_evidence(sale_ev.get(bid, Counter()), rent_ev.get(bid, Counter())), cls, nearest.get(bid), osm_tag)
                 if v.source == "dld" and dates.get(bid):
                     v.basis["source_date"] = dates[bid]
             report.by_kind[v.kind] += 1
