@@ -28,6 +28,8 @@ Photos: only free-licence images (Wikimedia Commons, Mapillary) with credit, our
 snapshot. Never copy photos from portals or developer sites.
 
 ## How work is split
+Start with `docs/PROJECT-BRIEF.md` (purpose, selling point, rules, do-not list, order of work); current
+work briefs are in `docs/plan/ROADMAP.md`.
 Opus plans and reviews; Sonnet does one task sheet at a time from `docs/plan/`. A worker reads `CLAUDE.md`,
 its sheet and the files the sheet lists, nothing more. See `docs/plan/README.md`.
 
