@@ -8,6 +8,7 @@ import {
   filterBuildings, groupBuildings, isOffPlan, sortBuildings, sortGroups, type MasterBuilding, type Readiness, type SortKey,
 } from "@/lib/masterCommunities";
 import { useT } from "./LangProvider";
+import FlagChips from "./PlacementFlags";
 
 const PAGE = 30;
 
@@ -117,8 +118,8 @@ function Row({ b, currency }: { b: MasterBuilding; currency: Currency }) {
     <li className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
       <div className="min-w-0">
         <Link className="link font-medium" href={`/building/${b.slug}`}>{b.name}</Link>
-        {off && <span className="ms-2 rounded-full border border-[var(--border)] px-2 py-0.5 text-xs text-[var(--muted)]">{t("Off-plan")}</span>}
-        {!b.placed && <span className="ms-2 text-xs text-[var(--muted)]">{t("not on the map yet")}</span>}
+        {off && b.placed && <span className="ms-2 rounded-full border border-[var(--border)] px-2 py-0.5 text-xs text-[var(--muted)]">{t("Off-plan")}</span>}
+        {!b.placed && <FlagChips likelyOffPlan={off} />}
         {meta && <div className="text-xs text-[var(--muted)]">{meta}</div>}
       </div>
       <dl className="grid w-full grid-cols-[0.7fr_1.35fr_1fr_0.8fr] gap-2 text-[13px] tabular-nums sm:flex sm:w-auto sm:gap-4 sm:text-sm">

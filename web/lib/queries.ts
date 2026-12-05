@@ -56,6 +56,10 @@ export type BuildingListItem = {
   rent_median_12m: number | null;
   rent_level: RentLevel;
   gross_yield: number | null;
+  /** No map position. */
+  unplaced?: boolean;
+  /** Unplaced and over half of its 12-month sales are off-plan (estimate). */
+  likely_offplan?: boolean;
 };
 
 export type Building = {
@@ -192,7 +196,9 @@ export async function communityBuildings(id: number, limit = 1000): Promise<Buil
             -- A yield only next to the rent it comes from: none when the building shows no rent.
             case when s.rent_median_12m is not null then
               (select percentile_cont(0.5) within group (order by gross_yield) from building_summary y
-                where y.building_id = b.id and y.rooms >= 0) end as gross_yield
+                where y.building_id = b.id and y.rooms >= 0) end as gross_yield,
+            (b.geom is null) as unplaced,
+            (b.geom is null and s.sale_count_12m > 0 and s.sale_count_offplan_12m * 2 > s.sale_count_12m) as likely_offplan
        from buildings b join communities c on c.id = b.community_id
        left join building_summary s on s.building_id = b.id and s.rooms = -1
       where b.community_id = $1 and b.match_confidence >= $2
@@ -363,7 +369,7 @@ export async function siblingBuildings(b: Building): Promise<{ slug: string; nam
 
 // ---------- search & map ----------
 
-export type SearchHit = { kind: "building" | "community" | "developer" | "cluster"; slug: string; name: string; community: string | null; psf: number | null };
+export type SearchHit = { kind: "building" | "community" | "developer" | "cluster"; slug: string; name: string; community: string | null; psf: number | null; unplaced?: boolean; likelyOffPlan?: boolean };
 
 export async function search(q: string, limit = 12): Promise<SearchHit[]> {
   const term = q.trim().toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
@@ -379,12 +385,14 @@ export async function search(q: string, limit = 12): Promise<SearchHit[]> {
   );
   const buildings = await query<SearchHit & { score: number }>(
     `select 'building' as kind, b.slug, b.name_en as name, coalesce(c.name_common, c.name_official) as community,
-            s.sale_median_psf_12m as psf, max(greatest(similarity(a.alias_key, $1), case when a.alias_key like $1 || '%' then 0.9
+            s.sale_median_psf_12m as psf, (b.geom is null) as unplaced,
+            (b.geom is null and s.sale_count_12m > 0 and s.sale_count_offplan_12m * 2 > s.sale_count_12m) as "likelyOffPlan",
+            max(greatest(similarity(a.alias_key, $1), case when a.alias_key like $1 || '%' then 0.9
                  when a.alias_key like '%' || $1 || '%' then 0.6 else 0 end)) as score
        from building_aliases a join buildings b on b.id = a.building_id join communities c on c.id = b.community_id
        left join building_summary s on s.building_id = b.id and s.rooms = -1
       where b.match_confidence >= $2 and (a.alias_key % $1 or a.alias_key like '%' || $1 || '%')
-      group by b.id, c.name_common, c.name_official, s.sale_median_psf_12m, s.sale_count_12m
+      group by b.id, c.name_common, c.name_official, s.sale_median_psf_12m, s.sale_count_12m, s.sale_count_offplan_12m
       order by score desc, s.sale_count_12m desc nulls last limit $3`,
     [term, MIN_CONFIDENCE, limit],
   );
@@ -400,7 +408,8 @@ export async function search(q: string, limit = 12): Promise<SearchHit[]> {
   } catch { /* column missing */ }
   // Towers with no official community have no alias row (aliases are per community): found by name.
   const outside = await query<SearchHit>(
-    `select 'building' as kind, b.slug, b.name_en as name, b.master_community as community, s.sale_median_psf_12m as psf
+    `select 'building' as kind, b.slug, b.name_en as name, b.master_community as community, s.sale_median_psf_12m as psf, (b.geom is null) as unplaced,
+            (b.geom is null and s.sale_count_12m > 0 and s.sale_count_offplan_12m * 2 > s.sale_count_12m) as "likelyOffPlan"
        from buildings b left join building_summary s on s.building_id = b.id and s.rooms = -1
       where b.community_id is null and b.match_confidence >= $2 and lower(b.name_en) like '%' || $1 || '%'
       order by s.sale_count_12m desc nulls last, b.name_en limit $3`,

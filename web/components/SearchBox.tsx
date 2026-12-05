@@ -1,12 +1,13 @@
 "use client";
 
+import FlagChips from "./PlacementFlags";
 import { usePathname, useRouter } from "next/navigation";
 import { useT } from "./LangProvider";
 import { FACILITIES } from "@/lib/facilities";
 import { A_PLACE, facilityIntent, NEAR_RADIUS_M } from "@/lib/mapFilter";
 import { useEffect, useId, useRef, useState } from "react";
 
-type Hit = { kind: "building" | "community" | "developer" | "facility" | "cluster"; slug: string; name: string; community: string | null; placed?: boolean };
+type Hit = { kind: "building" | "community" | "developer" | "facility" | "cluster"; slug: string; name: string; community: string | null; placed?: boolean; unplaced?: boolean; likelyOffPlan?: boolean };
 const KIND_LABEL: Record<Hit["kind"], string> = { building: "", community: "Area", developer: "Developer", facility: "Map search", cluster: "Villa cluster" };
 
 /** `mapMode`: on the map page a building result opens its card on the map instead of leaving for its page. */
@@ -104,7 +105,7 @@ export default function SearchBox({ autoFocus = false, placeholder = "Search a b
                 onClick={() => go(h)}
                 className={`flex w-full items-baseline justify-between gap-2 px-3 py-1.5 text-start ${i === active ? "bg-[var(--bg)]" : ""} hover:bg-[var(--bg)]`}
               >
-                <span className="min-w-0 break-words">{h.name}</span>
+                <span className="min-w-0 break-words">{h.name}{h.kind === "building" && h.unplaced && <FlagChips likelyOffPlan={!!h.likelyOffPlan} />}</span>
                 <span className="shrink-0 text-xs text-[var(--muted)]">{h.kind === "building" ? h.community : h.kind === "cluster" ? `${t("Villa cluster")}${h.community ? ` · ${h.community}` : ""}` : t(KIND_LABEL[h.kind])}</span>
               </button>
             </li>

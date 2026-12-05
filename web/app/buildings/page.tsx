@@ -1,3 +1,4 @@
+import FlagChips from "@/components/PlacementFlags";
 import Link from "next/link";
 import NoData from "@/components/NoData";
 import SourceNote from "@/components/SourceNote";
@@ -121,7 +122,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
             <tbody>
               {shown.map((b) => (
                 <tr key={b.slug} className="border-b border-[var(--border)]">
-                  <td className="py-2"><Link className="link" href={`/building/${b.slug}`}>{b.name_en}</Link></td>
+                  <td className="py-2"><Link className="link" href={`/building/${b.slug}`}>{b.name_en}</Link>{b.unplaced && <FlagChips likelyOffPlan={!!b.likely_offplan} />}</td>
                   <td className="py-2 text-end">{count(b.sale_count_12m ?? 0)}</td>
                   <td className="py-2 text-end">{formatPsf(b.sale_median_psf_12m, currency)}</td>
                   <td className="py-2 text-end">
