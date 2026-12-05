@@ -1,4 +1,4 @@
-from dpi.images import ImageRow, check_row, commons_candidates, read_manifest
+from dpi.images import ImageRow, check_row, commons_candidates, mentions_building, read_manifest
 from dpi.importers.projects import _parse_date
 
 
@@ -33,14 +33,14 @@ def test_own_photo_needs_no_licence_text():
 
 def test_commons_candidates_filter_licence_and_shape():
     def page(i, lic, w, h, mime="image/jpeg"):
-        return {"index": i, "title": f"File:T{i}.jpg", "imageinfo": [{
+        return {"index": i, "title": f"File:Marina Gate view {i}.jpg", "imageinfo": [{
             "thumburl": f"https://upload.wikimedia.org/t{i}.jpg", "descriptionurl": f"https://commons.wikimedia.org/wiki/File:T{i}.jpg",
             "width": w, "height": h, "mime": mime,
             "extmetadata": {"LicenseShortName": {"value": lic}, "Artist": {"value": "<a href='#'>Ann</a>"}, "LicenseUrl": {"value": "https://cc"}}}]}
     data = {"query": {"pages": {"1": page(1, "CC BY-SA 4.0", 1600, 900), "2": page(2, "Fair use", 1600, 900),
                                 "3": page(3, "CC BY 2.0", 800, 1200), "4": page(4, "CC0", 1600, 900, "image/svg+xml")}}}
     out = commons_candidates("Marina Gate", "Dubai Marina", fetch=lambda url: data)
-    assert [c.title for c in out] == ["T1.jpg"]
+    assert [c.title for c in out] == ["Marina Gate view 1.jpg"]
     assert out[0].author == "Ann" and out[0].licence == "CC BY-SA 4.0"
 
 
@@ -54,3 +54,12 @@ def test_project_dates():
     assert str(_parse_date("2027-03-31")) == "2027-03-31"
     assert str(_parse_date("31/03/2027")) == "2027-03-31"
     assert _parse_date("2204-01-01") is None and _parse_date("") is None
+
+
+def test_mentions_building_needs_the_distinctive_words():
+    assert mentions_building("Burj Khalifa", "File:Burj Khalifa at night.jpg")
+    assert mentions_building("Marina Pinnacle", "File:Marina Pinnacle, Dubai.jpg")
+    assert not mentions_building("Stax", "File:Stax Records logo.jpg")           # one-word name, no Dubai
+    assert not mentions_building("Regalia", "File:Imperial regalia of Sweden.jpg")
+    assert not mentions_building("Marina Pinnacle", "File:Dubai Marina skyline.jpg")
+    assert mentions_building("Stax", "File:Stax tower.jpg", "A tower in Dubai")

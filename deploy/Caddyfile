@@ -12,6 +12,13 @@
 		reverse_proxy osrm-car:5000
 	}
 
+	# Our own building photos: files copied into deploy/photos/<building-slug>/ on the server (see docs/images-and-offplan.md).
+	handle_path /photos/* {
+		root * /srv/photos
+		header Cache-Control "public, max-age=604800"
+		file_server
+	}
+
 	handle {
 		reverse_proxy web:3100
 	}

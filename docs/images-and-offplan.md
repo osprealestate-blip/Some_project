@@ -24,3 +24,21 @@ Mapillary has no manifest finder yet: it needs an API token from the owner.
 `dpi profile projects_*.csv`, then `dpi import-projects projects_*.csv` (joins by project name; it prints how many
 matched and examples that did not). Phase-1 limits: only launch areas are on the hosted database, and towers
 with no map position still appear in the list but not on the map.
+
+## Coverage check, 2026-12-05 (what is really available for free)
+Checked 219 buildings (the 150 most-traded with exact map positions plus the 100 tallest) against Wikimedia Commons:
+- Only about 4% (≈10) have any Commons category named for them, and after looking at the files only **Burj Khalifa**
+  is a clean building photo today (a few others have only construction-era shots or skyline photos that show several towers).
+- Name-only matches are often wrong (Stax Records, Imperial regalia, a Canadian "Marina Quay West"). The finder now
+  keeps a file only when the building's distinctive name words appear in its title or description.
+- Most-traded buildings are off-plan towers with approximate positions, so Commons geosearch (100 m) finds nothing for them.
+- Mapillary: needs a free app token from the owner; frames are street-level and not tied to a building, so each one
+  needs a person's check. Not built.
+Conclusion: Commons covers landmarks only. Everything else needs our own photos. Seed row: `docs/photos/commons-verified.csv`
+(Burj Khalifa, CC BY-SA 2.0, hotlinked from upload.wikimedia.org at 960 px).
+
+## Own photos on the VPS (no Supabase)
+Copy files to `deploy/photos/<building-slug>/<file>.jpg` on the server (`scp`); Caddy serves them at `/photos/...`
+with a one-week cache. In the manifest give `url` = `https://<SITE_HOST>/photos/<slug>/<file>.jpg`, source `own`, then
+`dpi import-images manifest.csv --approve`. Resize to about 1200 px wide first; the page lazy-loads them.
+Buildings with no approved photo show a one-line "No free-licence photo yet" note instead of an empty gap.

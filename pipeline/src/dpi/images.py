@@ -147,6 +147,18 @@ def _strip_html(s: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s or "")).strip()
 
 
+_NAME_STOP = {"tower", "towers", "building", "by", "the", "dubai", "residential", "residency", "residences", "and", "of", "at"}
+
+
+def mentions_building(name: str, *texts: str) -> bool:
+    """True when every distinctive word of the building name appears in the file title or description.
+    Stops a search hit such as "Stax Records" or "Grand Canyon" from being offered for a Dubai tower."""
+    base = re.split(r"\s+[-–?]\s*|\s+by\s+", name, maxsplit=1, flags=re.I)[0]
+    words = [w for w in re.sub(r"[^a-z0-9 ]", " ", base.lower()).split() if w not in _NAME_STOP and len(w) > 2]
+    hay = re.sub(r"[^a-z0-9 ]", " ", " ".join(texts).lower())
+    return bool(words) and all(w in hay.split() for w in words) and ("dubai" in hay.split() or len(words) >= 2)
+
+
 def commons_candidates(name: str, community: str, fetch=None, limit: int = 5) -> list[ImageRow]:
     """Free-licence photos on Commons whose title or description mentions the building. For a person to review."""
     params = {
@@ -171,6 +183,9 @@ def commons_candidates(name: str, community: str, fetch=None, limit: int = 5) ->
             continue
         licence = _strip_html((meta.get("LicenseShortName") or {}).get("value", ""))
         author = _strip_html((meta.get("Artist") or {}).get("value", ""))
+        description = _strip_html((meta.get("ImageDescription") or {}).get("value", ""))
+        if not mentions_building(name, p.get("title", ""), description):
+            continue
         row = ImageRow("", info.get("thumburl") or info.get("url", ""), "wikimedia", author, licence,
                        (meta.get("LicenseUrl") or {}).get("value", ""), info.get("descriptionurl", ""),
                        p.get("title", "").removeprefix("File:"))
