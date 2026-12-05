@@ -15,7 +15,14 @@ function Credit({ img }: { img: BuildingImage }) {
 
 /** Building photos with credit and licence under each. Free-licence, our own or map snapshot only (CLAUDE.md). */
 export default function BuildingGallery({ images, name }: { images: BuildingImage[]; name: string }) {
-  if (images.length === 0) return null;
+  if (images.length === 0) {
+    // Honest fallback: most buildings have no free-licence photo, and we never borrow one from a portal.
+    return (
+      <p className="mt-3 text-xs text-[var(--muted)]" data-testid="no-photo">
+        No free-licence photo of this building yet. We only show photos we may use, with credit.
+      </p>
+    );
+  }
   const [main, ...rest] = images;
   return (
     <section aria-label={`Photos of ${name}`} className="mt-4">
