@@ -11,7 +11,7 @@ Dubai, building by building: real prices, rents and yields from official DLD ope
 | `web/app/` | Routes: `/` map, `/community/[code]`, `/building/[slug]`, `/tools/fair-price`, `/tools/rent-increase` (pages are placeholders until M4–M6) |
 | `docs/` | Dataset notes (`datasets.md`), decisions, task sheets (`plan/`) |
 
-See `CLAUDE.md` for project rules.
+**New here (person or model)? Read [`docs/PROJECT-BRIEF.md`](docs/PROJECT-BRIEF.md) first**, then `CLAUDE.md` for project rules and [`docs/plan/ROADMAP.md`](docs/plan/ROADMAP.md) for the order of work.
 
 ## Ports
 

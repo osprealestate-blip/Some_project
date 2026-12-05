@@ -5,6 +5,7 @@ one sheet and does it without needing earlier chat history. Each sheet is self-c
 read, steps, checks, and what not to touch.
 
 ## Rules for a worker session
+0. Read `docs/PROJECT-BRIEF.md` (what this is, the rules, the order of work). Current briefs are in `docs/plan/ROADMAP.md`.
 1. Read `CLAUDE.md`, then only the task sheet you were given and the files it lists. Don't read the whole repo.
 2. Do the steps in order. If a step's assumption turns out wrong (a column is missing, a file has a different
    shape), stop and write what you found under **Findings** in the sheet. Don't invent a workaround.
