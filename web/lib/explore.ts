@@ -38,7 +38,9 @@ export async function exploreBuildings(f: ExploreFilters, limit = 300): Promise<
                   then (select percentile_cont(0.5) within group (order by gross_yield) from building_summary y
                          where y.building_id = b.id and y.rooms >= 0)
                   else s.gross_yield end
-              end as gross_yield
+              end as gross_yield,
+              (b.geom is null) as unplaced,
+              (b.geom is null and s.sale_count_12m > 0 and s.sale_count_offplan_12m * 2 > s.sale_count_12m) as likely_offplan
          from buildings b
          join communities c on c.id = b.community_id
          join building_summary s on s.building_id = b.id and s.rooms = $2::int

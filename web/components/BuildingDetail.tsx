@@ -1,3 +1,4 @@
+import { LIKELY_OFFPLAN, LIKELY_OFFPLAN_HINT, POSITION_UNKNOWN, POSITION_UNKNOWN_HINT, placementFlags } from "@/lib/placementFlag";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BuildingMap from "@/components/LazyBuildingMap";
@@ -106,6 +107,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
     communityPsf: communityAll?.sale_median_psf_12m ?? null, communityYield: communityAll?.gross_yield ?? null,
   });
   const placed = b.lng != null && b.lat != null;
+  const flags = placementFlags({ placed, offPlan });
   const [scBuilding, scCommunity] = await Promise.all([buildingServiceCharge(b.id).catch(() => null), communityServiceCharge(b.community_id).catch(() => null)]);
   const serviceCharge = resolveServiceCharge(scBuilding, scCommunity);
   const evidence = evidenceProfile({
@@ -127,7 +129,13 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
         {b.dm_code ? <Link className="link" href={`/community/${b.dm_code}`}>{b.community}</Link> : b.community}
       </nav>
       <h1 id={panel ? "building-panel-title" : undefined} className="mt-1 text-2xl font-semibold">{b.name_en}</h1>
-      {offPlan && <p className="mt-1"><span className="rounded-full border border-[var(--accent)] px-2.5 py-0.5 text-xs font-semibold" title={t("Every sale here in the last 24 months was off-plan, so the building is not completed yet.")}>{t("Off-plan")}</span></p>}
+      {(offPlan || flags.positionUnknown) && (
+        <p className="mt-1 flex flex-wrap gap-1.5">
+          {flags.likelyOffPlan ? <span className="rounded-full border border-[var(--accent)] px-2.5 py-0.5 text-xs font-semibold" title={t(LIKELY_OFFPLAN_HINT)}>{t(LIKELY_OFFPLAN)}</span>
+            : offPlan && <span className="rounded-full border border-[var(--accent)] px-2.5 py-0.5 text-xs font-semibold" title={t("Every sale here in the last 24 months was off-plan, so the building is not completed yet.")}>{t("Off-plan")}</span>}
+          {flags.positionUnknown && <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5 text-xs font-semibold text-[var(--muted)]" title={t(POSITION_UNKNOWN_HINT)}>{t(POSITION_UNKNOWN)}</span>}
+        </p>
+      )}
       <p className="text-sm text-[var(--muted)]">
         {b.community}{b.community !== b.community_official ? ` (${b.community_official})` : ""}
         {b.project && b.project.toLowerCase() !== b.name_en.toLowerCase() ? ` · Project: ${b.project}` : ""}

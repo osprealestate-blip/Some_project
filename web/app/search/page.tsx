@@ -1,3 +1,4 @@
+import FlagChips from "@/components/PlacementFlags";
 import Link from "next/link";
 import NoData from "@/components/NoData";
 import SearchBox from "@/components/SearchBox";
@@ -28,7 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         <ul className="mt-4 divide-y divide-[var(--border)] text-sm">
           {results.map((r) => (
             <li key={`${r.kind}-${r.slug}`} className="flex items-baseline justify-between gap-2 py-2">
-              <Link className="link" href={r.kind === "building" ? `/building/${r.slug}` : r.kind === "cluster" ? `/villas/${r.slug}` : `/community/${r.slug}`}>{r.name}</Link>
+              <Link className="link" href={r.kind === "building" ? `/building/${r.slug}` : r.kind === "cluster" ? `/villas/${r.slug}` : `/community/${r.slug}`}>{r.name}</Link>{r.kind === "building" && r.unplaced && <FlagChips likelyOffPlan={!!r.likelyOffPlan} />}
               <span className="text-xs text-[var(--muted)]">{r.kind === "community" ? "Area" : r.kind === "cluster" ? `Villa cluster${r.community ? ` · ${r.community}` : ""}` : `${r.community ?? ""}${r.psf ? ` · ${formatPsf(r.psf, currency)}` : ""}`}</span>
             </li>
           ))}
