@@ -617,7 +617,7 @@ export async function buildingSummariesBySlug(slugs: string[]): Promise<{ buildi
 // ---------- photos ----------
 
 export type BuildingImage = {
-  url: string; source: "own" | "wikimedia" | "mapillary" | "map"; author: string | null; licence: string | null;
+  url: string; source: "own" | "wikimedia" | "mapillary" | "map" | "developer"; author: string | null; licence: string | null;
   licence_url: string | null; source_url: string | null; title: string | null; is_primary: boolean;
 };
 

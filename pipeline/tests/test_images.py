@@ -63,3 +63,12 @@ def test_mentions_building_needs_the_distinctive_words():
     assert not mentions_building("Regalia", "File:Imperial regalia of Sweden.jpg")
     assert not mentions_building("Marina Pinnacle", "File:Dubai Marina skyline.jpg")
     assert mentions_building("Stax", "File:Stax tower.jpg", "A tower in Dubai")
+
+
+def test_developer_image_needs_credit_and_source_page_and_never_a_portal():
+    ok = row(source="developer", url="https://cdn.example-developer.com/a.jpg", author="Example Developer",
+             licence="", source_url="https://example-developer.com/project")
+    assert check_row(ok) is None
+    assert "developer name" in check_row(row(source="developer", author="", licence="", source_url="https://x.com/p"))
+    assert "source_url" in check_row(row(source="developer", licence="", source_url=""))
+    assert "portal" in check_row(row(source="developer", url="https://cdn.propertyfinder.ae/a.jpg", licence="", source_url="https://x.com/p"))
