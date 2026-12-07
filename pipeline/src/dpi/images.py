@@ -1,9 +1,11 @@
 """Building photos: bulk import from a manifest CSV, and a finder for free-licence Wikimedia Commons candidates.
 
-Rules (CLAUDE.md): only free-licence images with credit, our own photos, or a map snapshot. Never portals or
+Rules (CLAUDE.md): only free-licence images with credit, our own photos, or a map snapshot. Exception (owner decision,
+2026-12-07): `developer` marketing images the owner supplied or approved, shown with developer credit, source link and a
+report-or-remove link. Developer renders are normally copyrighted. Never portals or
 developer sites. Rows are stored as approved = false; `--approve` (or a later review) makes them visible.
 
-Manifest columns: building (slug), url or file, source (own|wikimedia|mapillary|map), author, licence,
+Manifest columns: building (slug), url or file, source (own|wikimedia|mapillary|map|developer), author, licence,
 licence_url, source_url, title, primary (yes/no). A local `file` is uploaded to Supabase Storage when
 SUPABASE_URL and SUPABASE_SERVICE_KEY are set (bucket SUPABASE_BUCKET, default building-images).
 """
@@ -19,8 +21,9 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-SOURCES = {"own", "wikimedia", "mapillary", "map"}
+SOURCES = {"own", "wikimedia", "mapillary", "map", "developer"}
 BLOCKED_HOSTS = ("propertyfinder", "bayut", "dubizzle", "emaar.com", "damacproperties", "nakheel.com", "sobha")
+PORTAL_HOSTS = ("propertyfinder", "bayut", "dubizzle")  # never allowed, not even as a developer image
 FREE_LICENCE = re.compile(r"^(cc[ -]?by(-sa)?[ -]?\d(\.\d)?|cc0.*|public domain.*|pd.*)$", re.I)
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 
@@ -56,6 +59,16 @@ def check_row(r: ImageRow) -> str | None:
     if not r.url.startswith("https://"):
         return "url must be https"
     host = urllib.parse.urlparse(r.url).netloc.lower() + " " + r.source_url.lower()
+    if r.source == "developer":
+        # Owner-approved marketing image: needs the developer's name and the page it came from, so the page can credit
+        # and link to it. Listing portals stay blocked.
+        if any(h in host for h in PORTAL_HOSTS):
+            return "portal images are not allowed"
+        if not r.author.strip():
+            return "developer name (author) is required for a developer image"
+        if not r.source_url.startswith("https://"):
+            return "source_url (the page the image came from) is required for a developer image"
+        return None
     if any(h in host for h in BLOCKED_HOSTS):
         return "portal / developer site images are not allowed"
     if r.source != "own":

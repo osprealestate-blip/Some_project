@@ -140,6 +140,11 @@ export default function Page() {
         <p className="mt-2">Out of 100. Each group earns its full points when the nearest place is within 400 m (about a five-minute walk), falling to none at 2 km. Distances are straight lines, not walking routes.</p>
         <ul className="mt-2 list-disc ps-5">{LIFE_GROUPS.map((g) => <li key={g.id}>{g.label}: {g.weight} points</li>)}</ul>
       </section>
+
+      <section>
+        <h2 id="report-image" className="scroll-mt-20 text-base font-semibold">Report or remove an image</h2>
+        <p className="mt-2">Photos are free-licence, our own, or a developer&apos;s marketing image shown with the developer&apos;s name and a link to the page it came from. Developer images are artists&apos; impressions and may differ from the finished building. If you own an image and want it removed or corrected, use the &quot;Report or remove&quot; link under it, and we take it down.</p>
+      </section>
     </main>
   );
 }
