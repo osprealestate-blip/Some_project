@@ -548,9 +548,9 @@ gate-eleven-residences-a,25.132937,55.352687,"Off plan; geocoded, approximate (n
 gate-eleven-residences-b,25.132937,55.352687,"Off plan; geocoded, approximate (not hand-placed); shared complex location; geocoded"
 gate-eleven-residences-c,25.132937,55.352687,"Off plan; geocoded, approximate (not hand-placed); shared complex location; geocoded"
 gate-eleven-residences-d,25.132937,55.352687,"Off plan; geocoded, approximate (not hand-placed); shared complex location; geocoded"
-edgewater-residences-3-building-b,25.299131,55.297214,"Off plan; geocoded, approximate (not hand-placed); shared complex location; geocoded"
-edgewater-residences-3-building-a,25.299131,55.297214,"Off plan; geocoded, approximate (not hand-placed); shared complex location; geocoded"
-edgewater-residences-3-building-c,25.299131,55.297214,"Off plan; geocoded, approximate (not hand-placed); shared complex location; geocoded"
+edgewater-residences-3-building-b,25.300197,55.297435,"Off plan; project position read by hand from 2GIS place search on 2026-12-07 (point only, shared by the project's towers); approximate"
+edgewater-residences-3-building-a,25.300197,55.297435,"Off plan; project position read by hand from 2GIS place search on 2026-12-07 (point only, shared by the project's towers); approximate"
+edgewater-residences-3-building-c,25.300197,55.297435,"Off plan; project position read by hand from 2GIS place search on 2026-12-07 (point only, shared by the project's towers); approximate"
 damac-city-tower-b,25.180187,55.252859,"Off plan; geocoded, approximate (not hand-placed); shared complex location; geocoded"
 damac-city-tower-a,25.180187,55.252859,"Off plan; geocoded, approximate (not hand-placed); shared complex location; geocoded"
 pg-one-at-al-furjan,25.034646,55.142885,"Off plan; geocoded, approximate (not hand-placed); geocoded"
@@ -651,7 +651,7 @@ amalia-residences,25.018977,55.144179,Off plan; building pin; Google Maps; read 
 moonsa-residences,25.146692,55.397810,Off plan; building pin; Google Maps; read 2026-11-21; project: MOONSA Residences; shared complex location; user-supplied
 viewz-2-by-danube,25.066087,55.141442,Off plan; building pin; Google Maps; read 2026-11-21; project: Viewz 2 By Danube; user-supplied
 golf-grove-by-regent,25.025933,55.193306,Off plan; building pin; Google Maps; read 2026-11-21; project: Golf Grove by Regent; user-supplied
-edgewater-residences-2,25.299131,55.297214,"Off plan; geocoded, approximate (not hand-placed); shared complex location; geocoded"
+edgewater-residences-2,25.300197,55.297435,"Off plan; project position read by hand from 2GIS place search on 2026-12-07 (point only, shared by the project's towers); approximate"
 elevate-by-prescott,25.065067,55.246878,Off plan; building pin; Google Maps; read 2026-11-21; project: ELEVATE by Prescott; user-supplied
 adhara-star,25.065670,55.234198,Off plan; building pin; Google Maps; read 2026-11-21; project: Adhara Star; user-supplied
 api-barsha-residential-tower,25.097252,55.177856,"Off plan; geocoded, approximate (not hand-placed); geocoded"
@@ -725,7 +725,7 @@ the-orchard-place-towers-d-and-e,25.056464,55.211162,"Off plan; geocoded, approx
 harbour-lights,25.271960,55.268636,Off plan; building pin; Google Maps; read 2026-11-21; project: HARBOUR LIGHTS; user-supplied
 marquis-elegance,25.059827,55.235314,Off plan; building pin; Google Maps; read 2026-11-21; project: MARQUIS ELEGANCE; user-supplied
 villa-del-gavi-residences,25.298208,55.295032,"Off plan; geocoded, approximate (not hand-placed); geocoded"
-zephyra-residences,25.291687,55.300312,"Off plan; geocoded, approximate (not hand-placed); geocoded"
+zephyra-residences,25.291332,55.300602,"Off plan; project position read by hand from 2GIS place search on 2026-12-07 (point only, shared by the project's towers); approximate"
 bonds-avenue-residences,25.290599,55.305545,"Off plan; geocoded, approximate (not hand-placed); geocoded"
 wadi-hills,25.094634,55.379402,Off plan; building pin; Google Maps; read 2026-11-21; project: Wadi Hills by HRE; user-supplied
 vincitore-volare,25.063673,55.240522,Off plan; building pin; Google Maps; read 2026-11-21; project: Vincitore Volare; user-supplied
@@ -1111,7 +1111,7 @@ mbl-residence,25.067002,55.139787,google lookup; user-supplied
 azizi-park-avenue,25.165371,55.305876,"geocoded, approximate (not hand-placed); geocoded"
 damac-towers-by-paramount-b,25.185876,55.291135,google lookup; user-supplied
 bayview-tower-1,25.096579,55.137804,"geocoded, approximate (not hand-placed); geocoded"
-bay-grove-residences-b-building-7,25.305331,55.319754,"geocoded, approximate (not hand-placed); geocoded"
+bay-grove-residences-b-building-7,25.305363,55.321888,"Off plan; project position read by hand from 2GIS place search on 2026-12-07 (point only, shared by the project's towers); approximate"
 one-zaabeel-the-residences,25.227373,55.292635,google lookup; user-supplied
 bloom-towers-c,25.067550,55.203833,google lookup; user-supplied
 city-walk-crestlane-2-building-a,25.206446,55.257035,"geocoded, approximate (not hand-placed); geocoded"
