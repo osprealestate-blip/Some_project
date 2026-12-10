@@ -47,6 +47,8 @@ import {
   recentSales, salePriceRanges, siblingBuildings,
 } from "@/lib/queries";
 import { buildingVerdict } from "@/lib/verdict";
+import { yieldCaution } from "@/lib/yieldCaution";
+import { benchmarkAreaName } from "@/lib/communities";
 import { SOURCES } from "@/lib/sources";
 import { change, median } from "@/lib/stats";
 
@@ -104,8 +106,9 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
   const periodEnd = all?.period_end ?? null;
   const glanceYield = all?.rent_median_12m != null ? median(yields) : null;
   const communityAll = communityRows.find((r) => r.rooms === -1);
+  const yieldNote = offPlan ? null : yieldCaution({ yield: glanceYield, sales: all?.sale_count_12m ?? 0, rents: all?.rent_count_12m ?? 0 });
   const verdict = buildingVerdict({
-    psf: all?.sale_median_psf_12m ?? null, yield: glanceYield, sales: all?.sale_count_12m ?? 0, communityName: b.community,
+    psf: all?.sale_median_psf_12m ?? null, yield: glanceYield, sales: all?.sale_count_12m ?? 0, communityName: benchmarkAreaName(b.community, b.dm_code),
     communityPsf: communityAll?.sale_median_psf_12m ?? null, communityYield: communityAll?.gross_yield ?? null,
   });
   const placed = b.lng != null && b.lat != null;
@@ -192,6 +195,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
         {!offPlan && <Stat label={rentLevel === "project" ? "Project median annual rent" : rentLevel === "estimated" ? "Median annual rent (estimated)" : "Median annual rent"} value={formatShortPrice(all?.rent_median_12m, currency)} note={rentLevel === "project" ? (unfinished ? "Off-plan: this is the whole project's rent, not this tower's" : "Whole project (rents are filed per project, not per tower)") : rentLevel === "estimated" ? `Estimated: ${count(all?.rent_count_12m ?? 0)} contracts, some placed by unit size` : `${count(all?.rent_count_12m ?? 0)} contracts`} meaning="Typical yearly rent on contracts registered in the last 12 months." />}
         {!offPlan && <Stat term="gross-yield" label="Gross yield (estimate)" value={pct(midYield)} note="Median across bedroom types" meaning="Yearly rent as a share of the price, before service charges and other costs. Not a promised return." />}
       </section>
+      {yieldNote && <p role="note" className="mt-2 rounded-md border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-sm">{t(yieldNote)}</p>}
       <RentEvidence rentLevel={rentLevel} rentCount={all?.rent_count_12m} communityRent={communityAll?.rent_median_12m ?? null} offPlan={offPlan} />
       <SourceNote source={`${SOURCES.dldSales}; ${SOURCES.dldRents}`} date={periodEnd} estimate>
         Apartments only; 12 months to the newest sale. Gross yield = median rent ÷ median price, same bedroom type.{conversionNote ? ` ${conversionNote}` : ""}

@@ -20,18 +20,26 @@ export default function SearchBox({ autoFocus = false, placeholder = "Search a b
   const [found, setHits] = useState<Hit[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [doneFor, setDoneFor] = useState(""); // the query the shown results belong to
   const listId = useId();
   // "near a metro" style searches: suggestions made here, no request needed.
   const intents: Hit[] = facilityIntent(q).map((id) => ({
     kind: "facility", slug: id, name: t("Buildings within {km} km of {place}", { km: NEAR_RADIUS_M[id] / 1000, place: t(A_PLACE[id]) }), community: t(FACILITIES.find((f) => f.id === id)!.label),
   }));
   const hits = [...intents, ...found];
+  // Say so when nothing (or nothing close) matches, instead of an empty or unrelated-looking list.
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  const ready = doneFor === q && q.trim().length >= 2;
+  const nq = norm(q);
+  const noMatch = ready && intents.length === 0 && found.length === 0;
+  const noExact = ready && found.length > 0 && !found.some((h) => norm(h.name).includes(nq));
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (timer.current) clearTimeout(timer.current);
     if (q.trim().length < 2) {
       setHits([]);
+      setDoneFor("");
       return;
     }
     const ctrl = new AbortController();
@@ -40,6 +48,7 @@ export default function SearchBox({ autoFocus = false, placeholder = "Search a b
         .then((r) => (r.ok ? r.json() : { results: [] }))
         .then((d: { results: Hit[] }) => {
           setHits(d.results ?? []);
+          setDoneFor(q);
           setActive(-1);
           setOpen(true);
         })
@@ -95,8 +104,15 @@ export default function SearchBox({ autoFocus = false, placeholder = "Search a b
         }}
         className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-base outline-none sm:text-sm focus:border-[var(--accent)]"
       />
+      {open && noMatch && (
+        <div role="status" className="absolute inset-x-0 top-full z-30 mt-1 rounded-md border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-sm shadow-lg">
+          <p>{t("No match for “{q}”. It may not have a page yet.", { q: q.trim() })}</p>
+          <a href="/communities" className="mt-1 inline-block text-[var(--accent)] underline">{t("Browse all areas")}</a>
+        </div>
+      )}
       {open && hits.length > 0 && (
         <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-80 overflow-auto rounded-md border border-[var(--border)] bg-[var(--panel)] py-1 text-sm shadow-lg">
+          {noExact && <li role="presentation" className="px-3 py-1.5 text-xs text-[var(--muted)]">{t("No exact match for “{q}”. Closest results:", { q: q.trim() })}</li>}
           {hits.map((h, i) => (
             <li key={`${h.kind}-${h.slug}`} role="option" aria-selected={i === active}>
               <button
