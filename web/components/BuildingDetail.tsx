@@ -23,6 +23,7 @@ import SchoolSummary from "@/components/SchoolSummary";
 import AboutNumbers from "@/components/AboutNumbers";
 import PrintButton from "@/components/PrintButton";
 import BuyChecklist from "@/components/BuyChecklist";
+import WhatsAppButton from "@/components/WhatsAppButton";
 import ActivityExplainer from "@/components/ActivityExplainer";
 import ComparableSales from "@/components/ComparableSales";
 import RentEvidence from "@/components/RentEvidence";
@@ -311,6 +312,15 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
           <div className="font-medium">Renewing a lease here?</div>
           <p className="mt-1 text-sm text-[var(--muted)]">See the most the rent can go up.</p>
         </Link>
+      </section>
+
+      <section className="mt-8 rounded-lg border border-[var(--border)] bg-[var(--panel)] p-4 print:hidden">
+        <div className="font-medium">Own or buying in {b.name_en}?</div>
+        <p className="mt-1 text-sm text-[var(--muted)]">Ask us to check it for you. No account needed.</p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <WhatsAppButton name={b.name_en} slug={b.slug} />
+          <Link href={`/check-my-property?building=${b.slug}`} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white">Check my property</Link>
+        </div>
       </section>
 
       {siblings.length > 0 && (

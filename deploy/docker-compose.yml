@@ -30,6 +30,7 @@ services:
       context: ../web
       args:
         NEXT_PUBLIC_SITE_URL: https://${SITE_HOST:?set SITE_HOST in deploy/.env}
+        NEXT_PUBLIC_WHATSAPP_NUMBER: ${WHATSAPP_NUMBER:-}
     restart: unless-stopped
     depends_on:
       db:
@@ -40,6 +41,8 @@ services:
       # Read-only login (created by scripts/create-web-role.sh). No TLS inside the private Docker network.
       DATABASE_URL: postgresql://dpi_web:${WEB_DB_PASSWORD:?set WEB_DB_PASSWORD in deploy/.env}@db:5432/dpi?sslmode=disable
       DB_CACHE_SECONDS: ${DB_CACHE_SECONDS:-300}
+      # Insert-only login for "check my property" requests (scripts/create-leads-role.sh). Empty = the form answers "not open yet".
+      LEADS_DATABASE_URL: ${LEADS_DB_PASSWORD:+postgresql://dpi_leads:${LEADS_DB_PASSWORD}@db:5432/dpi?sslmode=disable}
       ROUTING_ENABLED: ${ROUTING_ENABLED:-0}
       ROUTING_FOOT_URL: https://${SITE_HOST}/routed-foot
       ROUTING_CAR_URL: https://${SITE_HOST}/routed-car
