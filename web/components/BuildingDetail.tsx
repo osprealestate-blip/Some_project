@@ -97,8 +97,9 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
   const offPlan = noRent && unfinished;
   const offPlanRents = offPlan ? await offPlanRentEstimate(b) : [];
   const yoy = change(all?.sale_median_psf_12m, all?.sale_median_psf_prev_12m);
-  const yields = summaries.filter((s) => s.rooms >= 0 && s.gross_yield != null).map((s) => s.gross_yield!).sort((a, c) => a - c);
-  const midYield = yields.length ? yields[Math.floor((yields.length - 1) / 2)] : null;
+  const yields = summaries.filter((s) => s.rooms >= 0 && s.gross_yield != null).map((s) => s.gross_yield!);
+  // The same median the map and the card use (average of the two middle values), so one building shows one yield everywhere.
+  const midYield = median(yields);
   const rentLevel = all?.rent_level ?? series.rentLevel;
   const periodEnd = all?.period_end ?? null;
   const glanceYield = all?.rent_median_12m != null ? median(yields) : null;

@@ -9,6 +9,11 @@ describe("resolveServiceCharge", () => {
     expect(r).toMatchObject({ psf: 17.9, kind: "building", year: 2026 });
     expect(r.label).toMatch(/2026 approved budget/);
   });
+  it("rounds a 4-byte-float figure to 2 decimals", () => {
+    const r = resolveServiceCharge({ ...b, psf: 17.889999389648438 }, null);
+    expect(r.psf).toBe(17.89);
+    expect(r.label).toMatch(/AED 17\.89 per sq ft/);
+  });
   it("uses the area median only with 10 or more buildings, and labels it assumed", () => {
     expect(resolveServiceCharge(null, { median: 14.04, n: 12 })).toMatchObject({ psf: 14, kind: "community" });
     expect(resolveServiceCharge(null, { median: 14, n: 9 }).kind).toBe("assumed");
