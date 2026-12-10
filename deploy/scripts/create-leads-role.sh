@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Creates (or updates) the insert-only login the website uses to store "check my property" requests (table `leads`,
 # migration 0019). It can add rows and nothing else: it cannot read, change or delete any table. Run from deploy/ after
-# applying db/migrations/0019_leads.sql. The existing read-only web login does not see the leads table.
+# applying db/migrations/0019_leads.sql. The read-only web login must not see the leads table: migration 0019 and create-web-role.sh revoke its access.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 set -a; . ./.env; set +a

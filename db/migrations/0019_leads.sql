@@ -17,3 +17,14 @@ create table if not exists leads (
 );
 create index if not exists leads_created_idx on leads (created_at desc);
 alter table leads enable row level security;   -- no policies: only roles that bypass RLS (admin, leads login) touch it
+
+-- The read-only web login gets select on every new table by default (`alter default privileges`), and it bypasses row-level
+-- security, so it could read this table. Take that away here. deploy/scripts/create-web-role.sh repeats it, so re-running
+-- that script cannot give the access back. Guarded: the role may not exist yet when this migration runs.
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'dpi_web') then
+    revoke all on table leads from dpi_web;
+    revoke all on sequence leads_id_seq from dpi_web;
+  end if;
+end $$;
