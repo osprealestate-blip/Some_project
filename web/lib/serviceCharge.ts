@@ -19,8 +19,10 @@ const MIN_COMMUNITY = 10; // buildings with a filed figure before a community me
 
 export function resolveServiceCharge(b: BuildingServiceCharge | null, c: CommunityServiceCharge | null): ServiceCharge {
   if (b) {
-    return { psf: b.psf, kind: "building", year: b.budget_year, acPsf: b.ac_psf,
-      label: `AED ${b.psf.toFixed(2)} per sq ft a year, ${b.budget_year} approved budget (${b.assoc_name})` };
+    // The database stores a 4-byte float, so 17.89 arrives as 17.889999389648438: round to the 2 decimals the label shows.
+    const psf = Math.round(b.psf * 100) / 100;
+    return { psf, kind: "building", year: b.budget_year, acPsf: b.ac_psf,
+      label: `AED ${psf.toFixed(2)} per sq ft a year, ${b.budget_year} approved budget (${b.assoc_name})` };
   }
   if (c && c.n >= MIN_COMMUNITY) {
     const psf = Math.round(c.median * 10) / 10;
