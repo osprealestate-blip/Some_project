@@ -21,6 +21,13 @@ export function launchCommunity(code: string | null | undefined): LaunchCommunit
   return LAUNCH_COMMUNITIES.find((c) => c.code === String(code ?? "").trim());
 }
 
+/** The name a building's comparison figures are for. Marina buildings are compared with the whole official area
+ *  (Marsa Dubai: Marina plus JBR, Bluewaters and Harbour), so the verdict says so rather than "Dubai Marina". Numbers unchanged. */
+export function benchmarkAreaName(community: string, dmCode: string | null | undefined): string {
+  const lc = launchCommunity(dmCode);
+  return lc?.scope ? `${lc.officialName} area` : community;
+}
+
 export function isLaunchCommunity(code: string | number | null | undefined): boolean {
   if (code === null || code === undefined) return false;
   return LAUNCH_CODES.includes(String(code).trim());

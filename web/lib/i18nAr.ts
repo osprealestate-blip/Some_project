@@ -697,4 +697,11 @@ export const AR: Record<string, string> = {
   "2 bed": "غرفتا نوم",
   "3 bed": "٣ غرف نوم",
   "4+ bed": "٤ غرف نوم أو أكثر",
+  // search, homepage counts and yield note (added with the audit fixes; first pass for native review)
+  "No match for “{q}”. It may not have a page yet.": "لا توجد نتيجة لـ «{q}». قد لا تتوفر لها صفحة بعد.",
+  "Browse all areas": "تصفّح جميع المناطق",
+  "No exact match for “{q}”. Closest results:": "لا توجد نتيجة مطابقة تماماً لـ «{q}». أقرب النتائج:",
+  "{n} buildings have figures; {m} of them are placed on the map, the rest are listed but not placed yet.": "لدى {n} مبنى أرقام؛ منها {m} موضوعة على الخريطة، والباقي مدرج لكنه غير موضوع بعد.",
+  "Unusually high yield, based on few sales or rents. Check before relying on it.": "عائد مرتفع بشكل غير معتاد، ويستند إلى عدد قليل من المبيعات أو الإيجارات. تحقّق قبل الاعتماد عليه.",
+  "Unusually high yield. Check the sales and rents behind it before relying on it.": "عائد مرتفع بشكل غير معتاد. تحقّق من المبيعات والإيجارات التي يستند إليها قبل الاعتماد عليه.",
 };

@@ -67,7 +67,7 @@ async function StatsNote() {
   const { t } = await getT();
   const stats = await homeStats();
   if (!stats) return null;
-  return <p className="mx-auto mt-2 max-w-6xl px-1 text-xs text-[var(--muted)]">{t("Counts are DLD records in our database")}{stats.sourceDate ? `, ${t("data as of")} ${day(stats.sourceDate)}` : ""}. {t("Source")}: {SOURCES.dldSales}; {SOURCES.dldRents}.</p>;
+  return <p className="mx-auto mt-2 max-w-6xl px-1 text-xs text-[var(--muted)]">{stats.placed > 0 && <>{t("{n} buildings have figures; {m} of them are placed on the map, the rest are listed but not placed yet.", { n: stats.buildings.toLocaleString("en-US"), m: stats.placed.toLocaleString("en-US") })}{" "}</>}{t("Counts are DLD records in our database")}{stats.sourceDate ? `, ${t("data as of")} ${day(stats.sourceDate)}` : ""}. {t("Source")}: {SOURCES.dldSales}; {SOURCES.dldRents}.</p>;
 }
 
 export default async function Home() {

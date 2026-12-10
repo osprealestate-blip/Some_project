@@ -4,7 +4,7 @@ import { MIN_CONFIDENCE } from "@/lib/queries";
 
 /** `sourceDate` is the date of the newest record (period_end), the same date community pages show as "Data up to".
  *  Real counts from our own tables for the homepage. Cached for 10 minutes per server instance (the counts are large). */
-export type HomeStats = { buildings: number; sales: number; rents: number; sourceDate: string | null };
+export type HomeStats = { buildings: number; placed: number; sales: number; rents: number; sourceDate: string | null };
 
 // The counts scan ~1.3M rows (4-10 s on the free database), so they are shared as one in-flight promise and kept
 // for an hour; the homepage streams them in (Suspense) instead of waiting for them.
@@ -24,20 +24,21 @@ const sharedStats = unstable_cache(async () => {
   const v = await loadHomeStats();
   if (!v) throw new Error("home stats unavailable"); // a failed load is not cached
   return v;
-}, ["home-stats-v1"], { revalidate: 6 * 3600 });
+}, ["home-stats-v2"], { revalidate: 6 * 3600 });
 
 async function loadHomeStats(): Promise<HomeStats | null> {
   let value: HomeStats | null = null;
   try {
-    const rows = await query<{ buildings: string; sales: string; rents: string; source_date: string | null }>(
+    const rows = await query<{ buildings: string; placed: string; sales: string; rents: string; source_date: string | null }>(
       `select (select count(*) from buildings where match_confidence >= $1)::text as buildings,
+              (select count(*) from buildings where match_confidence >= $1 and geom is not null)::text as placed,
               (select count(*) from transactions where excluded is null)::text as sales,
               (select count(*) from rent_contracts where excluded is null)::text as rents,
               (select max(period_end)::text from community_summary) as source_date`,
       [MIN_CONFIDENCE],
     );
     const r = rows[0];
-    if (r) value = { buildings: Number(r.buildings), sales: Number(r.sales), rents: Number(r.rents), sourceDate: r.source_date };
+    if (r) value = { buildings: Number(r.buildings), placed: Number(r.placed), sales: Number(r.sales), rents: Number(r.rents), sourceDate: r.source_date };
   } catch {
     value = null;
   }

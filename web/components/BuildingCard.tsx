@@ -344,9 +344,10 @@ export default function BuildingCard({ slug, view, currency, features, onClose, 
               <Tile label="Change on a year earlier" value={pct(data.summary.change, 1, true)} note="Median per sq ft" />
               <Tile label="Sales, 12 months" value={count(data.summary.sales)} />
             </div>
+            {data.yieldNote && <p role="note" className="rounded-md border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-xs leading-snug">{t(data.yieldNote)}</p>}
             <div className="grid gap-3 sm:grid-cols-2">
-              <CompareBars t={t} label="Price per sq ft" building={data.summary.psf} community={data.benchmark.psf} communityName={data.community} format={(n) => formatMoney(n, currency)} />
-              <CompareBars t={t} label="Gross yield (est.)" building={data.summary.yield} community={data.benchmark.yield} communityName={data.community} format={(n) => pct(n)} />
+              <CompareBars t={t} label="Price per sq ft" building={data.summary.psf} community={data.benchmark.psf} communityName={data.areaLabel} format={(n) => formatMoney(n, currency)} />
+              <CompareBars t={t} label="Gross yield (est.)" building={data.summary.yield} community={data.benchmark.yield} communityName={data.areaLabel} format={(n) => pct(n)} />
             </div>
             <DataBadge saleCount={data.summary.sales} periodEnd={data.periodEnd} t={t} />
             <div>
