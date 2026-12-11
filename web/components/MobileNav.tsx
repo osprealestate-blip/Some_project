@@ -1,5 +1,6 @@
 "use client";
 
+import { BubbleButton } from "./Bubble";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import NavLinks from "./NavLinks";
@@ -32,17 +33,17 @@ export default function MobileNav({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="md:hidden">
-      <button
+      <BubbleButton
         ref={button}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="mobile-menu"
-        className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        className="min-h-11 min-w-11 gap-2 px-3"
       >
         <span aria-hidden>{open ? "✕" : "☰"}</span>
         <span>{open ? t("Close") : t("Menu")}</span>
-      </button>
+      </BubbleButton>
       {open && (
         <div
           id="mobile-menu"

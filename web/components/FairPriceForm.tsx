@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BubbleButton } from "./Bubble";
 import BuildingPicker, { type Picked } from "./BuildingPicker";
 import { assessPrice, VERDICT_TEXT, type Comparables, type FairPriceResult } from "@/lib/fairPrice";
 import { day, formatAedWithConverted, formatPsf, pct, roomsLabel } from "@/lib/format";
@@ -72,7 +73,7 @@ export default function FairPriceForm({ initial, currency = DEFAULT_CURRENCY }: 
           </label>
         </div>
         <p className="text-xs text-[var(--muted)]">Size is on the listing or the title deed. Leave the asking price empty to see the typical price only. We compare with completed sales recorded by DLD, not with other asking prices.</p>
-        <button type="submit" disabled={busy} className="rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{busy ? "Checking…" : "Check price"}</button>
+        <BubbleButton type="submit" disabled={busy}>{busy ? "Checking…" : "Check price"}</BubbleButton>
         {message && <p className="text-sm text-[var(--warn)]" role="status">{message}</p>}
       </form>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BubbleButton } from "./Bubble";
 
 /** Short "check my property" request. Stores only what is typed here (see /api/lead); no account, no sign-in. */
 export default function LeadForm({ property = "", slug = null }: { property?: string; slug?: string | null }) {
@@ -69,9 +70,9 @@ export default function LeadForm({ property = "", slug = null }: { property?: st
         <span>I agree that OSP Real Estate may contact me about this property using the details above. We keep only what you type here, use it only to reply, and do not share it. You can ask us to delete it at any time.</span>
       </label>
       {error && <p role="alert" className="text-sm text-[var(--warn)]">{error}</p>}
-      <button type="submit" disabled={state === "busy"} className="min-h-11 w-full rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white disabled:opacity-60">
+      <BubbleButton type="submit" disabled={state === "busy"} className="bubble-btn-full">
         {state === "busy" ? "Sending…" : "Check my property"}
-      </button>
+      </BubbleButton>
     </form>
   );
 }
