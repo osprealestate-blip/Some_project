@@ -1,5 +1,6 @@
 "use client";
 
+import { SoapBubbleSearch } from "./soap-bubble";
 import FlagChips from "./PlacementFlags";
 import { usePathname, useRouter } from "next/navigation";
 import { useT } from "./LangProvider";
@@ -79,31 +80,35 @@ export default function SearchBox({ autoFocus = false, placeholder = "Search a b
     router.push(href(h));
   };
 
+  const inputProps = {
+    role: "combobox",
+    "aria-expanded": open && hits.length > 0,
+    "aria-controls": listId,
+    "aria-label": t("Search buildings and areas"),
+    autoFocus,
+    value: q,
+    placeholder,
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => setQ(e.target.value),
+    onFocus: () => hits.length && setOpen(true),
+    onBlur: () => setTimeout(() => setOpen(false), 150),
+    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, hits.length - 1)); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+      else if (e.key === "Enter") {
+        const h = hits[active] ?? hits[0];
+        if (h) { e.preventDefault(); go(h); }
+        else if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}`);
+      } else if (e.key === "Escape") setOpen(false);
+    },
+  };
+
   return (
     <div className="relative">
-      <input
-        type="search"
-        role="combobox"
-        aria-expanded={open && hits.length > 0}
-        aria-controls={listId}
-        aria-label={t("Search buildings and areas")}
-        autoFocus={autoFocus}
-        value={q}
-        placeholder={placeholder}
-        onChange={(e) => setQ(e.target.value)}
-        onFocus={() => hits.length && setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, hits.length - 1)); }
-          else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
-          else if (e.key === "Enter") {
-            const h = hits[active] ?? hits[0];
-            if (h) { e.preventDefault(); go(h); }
-            else if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}`);
-          } else if (e.key === "Escape") setOpen(false);
-        }}
-        className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-base outline-none sm:text-sm focus:border-[var(--accent)]"
-      />
+      {mapMode ? (
+        <input type="search" {...inputProps} className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-base outline-none sm:text-sm focus:border-[var(--accent)]" />
+      ) : (
+        <SoapBubbleSearch {...inputProps} className="bubble-search" />
+      )}
       {open && noMatch && (
         <div role="status" className="absolute inset-x-0 top-full z-30 mt-1 rounded-md border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-sm shadow-lg">
           <p>{t("No match for “{q}”. It may not have a page yet.", { q: q.trim() })}</p>

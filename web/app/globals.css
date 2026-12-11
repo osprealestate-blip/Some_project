@@ -196,3 +196,11 @@ html:has([data-map-page]) { overflow: hidden; overscroll-behavior: none; }
 .dpi-area-label.is-community { font-size: 12px; padding: 5px 10px; }
 .dpi-area-label.is-selected { background: #0f2742; color: #fff; border-color: #0f2742; }
 @media (max-width: 640px) { .dpi-area-label.is-community { font-size: 11px; padding: 4px 8px; } }
+
+/* Bubble buttons (components/Bubble.tsx): text size, accent tint on primary ones. */
+.bubble-btn { font-size: 1rem; font-weight: 600; color: var(--fg); }
+@media (min-width: 640px) { .bubble-btn { font-size: 0.875rem; } }
+.bubble-btn[disabled] { opacity: 0.6; }
+.bubble-btn-full { width: 100%; }
+.bubble-search { font-size: 1rem; width: 100%; }
+@media (min-width: 640px) { .bubble-search { font-size: 0.875rem; } }

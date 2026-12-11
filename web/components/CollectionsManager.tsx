@@ -6,6 +6,7 @@ import {
   addCollection, collectionHref, newCollectionId, readCollections, removeCollection, renameCollection, writeCollections, MAX_COLLECTIONS, NAME_MAX, type Collection,
 } from "@/lib/collections";
 import { favouritesHref, readFavourites } from "@/lib/favourites";
+import { BubbleButton } from "./Bubble";
 
 /** The visitor's collections: create, rename, delete, open, copy a share link. Stored in this browser only. */
 export default function CollectionsManager() {
@@ -44,7 +45,7 @@ export default function CollectionsManager() {
             {editing === c.id ? (
               <form className="flex flex-1 gap-2" onSubmit={(e) => { e.preventDefault(); const next = renameCollection(cols, c.id, text); if (next === cols) setNote("Give it a name that is not already used."); else { save(next); setEditing(null); } }}>
                 <input autoFocus value={text} maxLength={NAME_MAX} onChange={(e) => setText(e.target.value)} aria-label="Collection name" className="min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-base sm:text-sm" />
-                <button className="rounded-md bg-[var(--accent)] px-3 text-sm font-medium text-white" type="submit">Save</button>
+                <BubbleButton type="submit">Save</BubbleButton>
                 <button className="text-sm underline" type="button" onClick={() => setEditing(null)}>Cancel</button>
               </form>
             ) : (
@@ -63,7 +64,7 @@ export default function CollectionsManager() {
       </ul>
       <form className="mt-4 flex max-w-md gap-2" onSubmit={(e) => { e.preventDefault(); const next = addCollection(cols, draft, newCollectionId()); if (next === cols) setNote(cols.length >= MAX_COLLECTIONS ? `You can have up to ${MAX_COLLECTIONS} collections.` : "Give it a name that is not already used."); else { save(next); setDraft(""); } }}>
         <input value={draft} maxLength={NAME_MAX} onChange={(e) => setDraft(e.target.value)} placeholder="New collection, e.g. Near metro" aria-label="New collection name" className="min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-base sm:text-sm" />
-        <button type="submit" className="rounded-md bg-[var(--accent)] px-4 text-sm font-medium text-white">Create</button>
+        <BubbleButton type="submit">Create</BubbleButton>
       </form>
       <p className="mt-3 text-xs text-[var(--muted)]">Collections are kept in this browser only. There is no account, so they do not follow you to another device. Use “Copy link” to share a list: the link holds only the name and the building names, nothing else.</p>
     </div>

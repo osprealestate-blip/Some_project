@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { addCollection, newCollectionId, readCollections, toggleInCollection, writeCollections } from "@/lib/collections";
+import { BubbleButton } from "./Bubble";
 
 /** Copies a shared list into the visitor's own collections (this browser only). */
 export default function ImportCollection({ name, slugs }: { name: string; slugs: string[] }) {
@@ -18,7 +19,7 @@ export default function ImportCollection({ name, slugs }: { name: string; slugs:
   }
   return (
     <p className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-      <button type="button" onClick={go} className="rounded-lg bg-[var(--accent)] px-4 py-2 font-medium text-white">Save to my collections</button>
+      <BubbleButton type="button" onClick={go}>Save to my collections</BubbleButton>
       <a className="link" href="/collections">Your collections</a>
       <span role="status" className="text-[var(--muted)]">{msg}</span>
     </p>

@@ -6,6 +6,7 @@ import { DEFAULT_CURRENCY, type Currency } from "@/config/currency";
 import { count, formatMoneyShort, formatPsf, pct } from "@/lib/format";
 import { filterIndex, masterNameAr, sortIndex, type IndexRow, type IndexSort } from "@/lib/masterCommunities";
 import { useLang, useT } from "./LangProvider";
+import { SoapBubbleToggle } from "./soap-bubble";
 
 /** Every community on one screen: find one by name, or sort by activity, price per sq ft or size. Rows without a figure show
  *  why (no sales counted, too few sales), never a blank that could be read as zero. */
@@ -34,7 +35,7 @@ export default function CommunityIndex({ rows, currency = DEFAULT_CURRENCY, figu
         </label>
         {figures && (
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={priced} onChange={(e) => setPriced(e.target.checked)} className="h-4 w-4" />
+            <SoapBubbleToggle checked={priced} onCheckedChange={setPriced} aria-label={t("Only with a price figure")} scale={0.6} color="#2a69a6" />
             {t("Only with a price figure")}
           </label>
         )}

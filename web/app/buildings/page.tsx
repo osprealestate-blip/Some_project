@@ -10,6 +10,7 @@ import { exploreBuildings, parseFilters } from "@/lib/explore";
 import { communityBuildings, communityByCode, launchCommunities, type BuildingListItem } from "@/lib/queries";
 import { SOURCES } from "@/lib/sources";
 import { pageMetadata } from "@/lib/seo";
+import { BubbleButton } from "@/components/Bubble";
 
 export const dynamic = "force-dynamic";
 export const metadata = pageMetadata({ title: 'Buildings', description: 'Dubai buildings with median sale price, rent and gross yield from Dubai Land Department data.', path: '/buildings' });
@@ -99,7 +100,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
             {(Object.keys(SORTS) as SortId[]).map((id) => <option key={id} value={id}>{SORTS[id].label}</option>)}
           </select>
         </label>
-        <button type="submit" className="min-h-11 rounded-md bg-[var(--accent)] px-5 font-medium text-white">Apply</button>
+        <BubbleButton type="submit">Apply</BubbleButton>
       </form>
 
       <p className="mt-4 text-sm text-[var(--muted)]" role="status">

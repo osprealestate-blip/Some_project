@@ -9,6 +9,7 @@ import { count, day, formatMoneyShort, formatPsf, pct } from "@/lib/format";
 import { areasWithFigures, summariesForCodes } from "@/lib/queries";
 import { pageMetadata } from "@/lib/seo";
 import { SOURCES } from "@/lib/sources";
+import { BubbleButton } from "@/components/Bubble";
 
 export const dynamic = "force-dynamic";
 export const metadata = pageMetadata({ title: "Compare areas", description: "Dubai communities side by side from DLD data.", path: "/communities/compare", noindex: true });
@@ -49,7 +50,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
             {options.map((o) => <option key={o.dm_code} value={o.dm_code}>{o.name} ({count(o.sales)} sales)</option>)}
           </select>
         ))}
-        <button className="rounded-md border border-[var(--accent)] px-3 py-2 text-sm font-medium sm:col-span-2 lg:col-span-4 lg:w-40" type="submit">Compare</button>
+        <BubbleButton className="sm:col-span-2 lg:col-span-4 lg:w-40" type="submit">Compare</BubbleButton>
       </form>
       {figs.length === 0 ? (
         <p className="mt-6 text-sm text-[var(--muted)]">{codes.length ? "No figures for those areas yet." : "Choose two or more areas to see them side by side."}</p>

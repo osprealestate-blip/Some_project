@@ -1,4 +1,5 @@
 "use client";
+import { BubbleButton } from "./Bubble";
 
 /** Opens the browser's print dialog (choose "Save as PDF" there). Before printing it opens every section and shows the
  *  Advanced view so nothing is left out, then puts the page back. No server work and no file is created by us. */
@@ -18,8 +19,8 @@ export default function PrintButton({ label = "Print or save as PDF" }: { label?
     window.print();
   };
   return (
-    <button type="button" onClick={go} data-noprint className="rounded-full border border-[var(--border)] px-3 py-1.5 text-sm hover:border-[var(--accent)]">
+    <BubbleButton onClick={go} data-noprint>
       {label}
-    </button>
+    </BubbleButton>
   );
 }
