@@ -694,6 +694,8 @@ export type ConstructionProject = {
   name: string; developer: string | null; dld_status: string | null;
   percent_completed: number | null; completion_date: string | null;
   no_of_units?: number | null; no_of_buildings?: number | null; master_project?: string | null;
+  /** Set only when an earlier DLD Projects snapshot filed a different date (migration 0018). */
+  earlier_date?: string | null; earlier_source_date?: string | null;
 };
 
 /** Projects in a community that DLD lists as not finished (under construction, not started, pending), soonest date
@@ -701,6 +703,25 @@ export type ConstructionProject = {
  *  included. Falls back to the sales-derived `projects` table when `dld_projects` is empty or not loaded, and to []
  *  when neither has data. The date is DLD's planned end date, or its completion date when that is all there is. */
 export async function constructionProjects(dmCode: string, limit = 200): Promise<ConstructionProject[]> {
+  try {
+    const rows = await query<ConstructionProject>(
+      `select d.name, d.developer_name as developer, d.dld_status, d.percent_completed::float8 as percent_completed,
+              coalesce(d.end_date, d.completion_date)::text as completion_date,
+              d.no_of_units, d.no_of_buildings, d.master_project, prev.date::text as earlier_date, prev.source_date::text as earlier_source_date
+         from dld_projects d join communities c on c.id = d.community_id
+         left join lateral (select coalesce(s.end_date, s.completion_date) as date, s.source_date
+                              from dld_project_snapshots s
+                             where s.project_number = d.project_number and s.source_date < d.source_date
+                             order by s.source_date desc limit 1) prev
+                on prev.date is distinct from coalesce(d.end_date, d.completion_date) and prev.date is not null
+        where c.dm_code = $1
+        order by coalesce(d.end_date, d.completion_date) nulls last, d.name limit $2`,
+      [dmCode, limit],
+    );
+    if (rows.length) return rows;
+  } catch {
+    /* table not created yet: use the sales-derived list below */
+  }
   try {
     const rows = await query<ConstructionProject>(
       `select d.name, d.developer_name as developer, d.dld_status, d.percent_completed::float8 as percent_completed,
@@ -713,7 +734,7 @@ export async function constructionProjects(dmCode: string, limit = 200): Promise
     );
     if (rows.length) return rows;
   } catch {
-    /* table not created yet: use the sales-derived list below */
+    /* fall through */
   }
   try {
     return await query<ConstructionProject>(
