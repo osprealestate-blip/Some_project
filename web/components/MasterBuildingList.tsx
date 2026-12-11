@@ -9,6 +9,8 @@ import {
 } from "@/lib/masterCommunities";
 import { useT } from "./LangProvider";
 import FlagChips from "./PlacementFlags";
+import { BubbleButton } from "./Bubble";
+import { SoapBubbleToggle } from "./soap-bubble";
 
 const PAGE = 30;
 
@@ -60,7 +62,7 @@ export default function MasterBuildingList({ rows, currency = DEFAULT_CURRENCY }
       </div>
       {hasGroups && (
         <label className="mt-3 flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={grouped} onChange={(e) => { setGrouped(e.target.checked); reset(); }} className="h-4 w-4" />
+          <SoapBubbleToggle checked={grouped} onCheckedChange={(v) => { setGrouped(v); reset(); }} aria-label={t("Group towers by development")} scale={0.6} color="#2a69a6" />
           {t("Group towers by development")}
         </label>
       )}
@@ -102,9 +104,9 @@ export default function MasterBuildingList({ rows, currency = DEFAULT_CURRENCY }
         </ul>
       )}
       {total > shown && (
-        <button type="button" onClick={() => setShown((n) => n + PAGE)} className="mt-3 min-h-10 rounded-lg border border-[var(--border)] px-4 text-sm hover:bg-[var(--grid)]">
+        <BubbleButton className="mt-3" onClick={() => setShown((n) => n + PAGE)}>
           {t("Show {n} more", { n: Math.min(PAGE, total - shown) })}
-        </button>
+        </BubbleButton>
       )}
     </div>
   );

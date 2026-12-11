@@ -7,11 +7,12 @@ import { SoapBubbleButton, SoapBubbleMaterial, type SoapBubbleButtonProps } from
  * Soap-bubble buttons (ReactDrops "Bubble UI", components/soap-bubble, ReactDrops Component License 1.0).
  * One shared material and backdrop for the whole site, so there is a single WebGL context. Light glass on
  * light pages and rainbow glass on dark pages, following prefers-color-scheme like the rest of the app.
+ * Colours are deliberately toned down (low iridescence and oil coverage) at the owner's request: mostly neutral glass.
  * Without WebGL (or with reduced motion) the component falls back to its own CSS frosted look.
  * Not used on the map: map controls keep their own styling.
  */
 const LIGHT = {
-  glass: 0.95, iridescence: 0.5, filmScale: 4.85, oilOpacity: 1, oilCoverage: 0.73, oilEdge: 18, oilEdgeFade: 2.33,
+  glass: 0.95, iridescence: 0.25, filmScale: 4.85, oilOpacity: 1, oilCoverage: 0.5, oilEdge: 18, oilEdgeFade: 2.33,
   clearCenter: 0.57, thickness: 480, drainage: 0.35, swirl: 0.5, reflectivity: 1.3, refraction: 0.15, dispersion: 1, bevel: 14,
   // Lighting from the approved light example.
   windowLength: 1.3, windowMargin: 0.85, windowBend: 0.75, windowSize: 0.75, windowWidth: 0.8, windowGradient: 0.96,
@@ -19,7 +20,7 @@ const LIGHT = {
   windowIntensity: 0.85, windowTwin: false, bottomShadeColor: "#ffffff",
 };
 const DARK = {
-  glass: 0.95, iridescence: 2, filmScale: 4.85, oilOpacity: 1, oilCoverage: 1, oilEdge: 18, oilEdgeFade: 1,
+  glass: 0.95, iridescence: 0.6, filmScale: 4.85, oilOpacity: 1, oilCoverage: 0.5, oilEdge: 18, oilEdgeFade: 1,
   clearCenter: 0.73, thickness: 480, drainage: 0.35, swirl: 0.5, reflectivity: 1.3, refraction: 0.15, dispersion: 1, bevel: 14,
 };
 

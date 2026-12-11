@@ -7,6 +7,7 @@ import { day, formatMoney, roomsLabel, sqft } from "@/lib/format";
 import { LATEST_DEFAULT, LATEST_MAX, type LatestSale } from "@/lib/latestSalesShared";
 import { SOURCES } from "@/lib/sources";
 import SourceNote from "./SourceNote";
+import { BubbleButton } from "./Bubble";
 
 const AR_ROOMS = (r: number) => (r === 0 ? "استوديو" : r >= 4 ? "4+ غرف" : `${r} ${r === 1 ? "غرفة" : "غرف"}`);
 
@@ -60,7 +61,7 @@ export default function LatestSales({ scope, currency, periodEnd }: { scope: { m
             ))}
           </ul>
           {rows.length >= limit && limit < LATEST_MAX && (
-            <button type="button" className="mt-2 inline-flex min-h-11 items-center rounded-lg border border-[var(--border)] px-4 text-sm hover:bg-[var(--grid)]" onClick={() => void load(Math.min(LATEST_MAX, limit + LATEST_DEFAULT))}>{t("Show more")}</button>
+            <BubbleButton className="mt-2" onClick={() => void load(Math.min(LATEST_MAX, limit + LATEST_DEFAULT))}>{t("Show more")}</BubbleButton>
           )}
           <SourceNote t={t} source={SOURCES.dldSales} date={periodEnd ?? rows[0].txn_date}>
             {t("Market fields only: no unit numbers, floors or parties. A price here is what that flat sold for, not what yours would.")}

@@ -8,6 +8,7 @@ import { MAX_COMPARE, type CompareFigures, compareHref, rentBasis } from "@/lib/
 import { describeChange, readStore, update, writeStore, type Store } from "@/lib/whatChanged";
 import { favouritesCsv, favouritesHref, readFavourites, writeFavourites } from "@/lib/favourites";
 import { count, formatPsf, formatShortPrice, pct } from "@/lib/format";
+import { BubbleButton } from "./Bubble";
 
 /**
  * The saved list, kept in step with this browser's storage. The server renders the buildings named in ?ids=; this
@@ -81,7 +82,7 @@ export default function FavouritesList({ figures, urlSlugs, missing, currency }:
         </p>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={download} disabled={shown.length === 0} className="min-h-9 rounded-lg border border-[var(--border)] px-3 text-sm font-medium hover:bg-[var(--panel)] disabled:opacity-50">Download CSV</button>
+        <BubbleButton onClick={download} disabled={shown.length === 0}>Download CSV</BubbleButton>
         <span className="text-xs text-[var(--muted)]">Changes show here after new data is loaded. Kept in this browser only.</span>
         {shown.length >= 2 && <Link className="link text-sm" href={compareHref(shown.slice(0, MAX_COMPARE).map((f) => f.slug))}>Compare {Math.min(shown.length, MAX_COMPARE)} of these side by side</Link>}
       </div>
