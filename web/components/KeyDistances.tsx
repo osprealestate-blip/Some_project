@@ -1,12 +1,16 @@
 import { keyDistances, type Landmark } from "@/lib/landmarks";
 import { metres } from "@/lib/format";
 import type { Place } from "@/lib/queries";
+import { isUsablePlace } from "@/lib/placeNames";
 
 /** Approximate distance and drive time to the nearest school and to key Dubai places, each with a route link. */
 export default function KeyDistances({ lng, lat, places }: { lng: number; lat: number; places: Place[] }) {
-  const school = places.filter((p) => p.category === "school").sort((a, b) => a.distance_m - b.distance_m)[0];
+  // A school whose official position is rounded to about 1 km can be the wrong "nearest" by a kilometre, so an exactly
+  // placed school wins; a rounded one is used only when no exactly placed school is in the list, and says so.
+  const schools = places.filter((p) => p.category === "school" && isUsablePlace(p)).sort((a, b) => a.distance_m - b.distance_m);
+  const school = schools.find((p) => !p.attributes?.approx_location) ?? schools[0];
   const extra: Landmark[] = school
-    ? [{ id: "school", name: `Nearest school: ${school.name}`, lng: school.lng, lat: school.lat }]
+    ? [{ id: "school", name: `Nearest school: ${school.name}${school.attributes?.approx_location ? " (position approximate)" : ""}`, lng: school.lng, lat: school.lat }]
     : [];
   const rows = keyDistances(lng, lat, extra);
   return (

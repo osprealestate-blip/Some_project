@@ -60,4 +60,4 @@ def test_read_osm():
         {"type": "node", "id": 5, "lat": 25.07, "lon": 55.13, "tags": {"shop": "supermarket", "name": "Spinneys"}},
     ]}
     rows = read_osm(data)
-    assert [(r.subcategory, r.name) for r in rows] == [("metro", "DMCC"), ("park", "Park"), ("supermarket", "Spinneys")]
+    assert [(r.subcategory, r.name) for r in rows] == [("metro", "DMCC"), ("supermarket", "Spinneys")]  # an unnamed park is no longer listed as "Park"

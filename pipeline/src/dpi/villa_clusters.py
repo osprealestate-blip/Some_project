@@ -28,10 +28,12 @@ from __future__ import annotations
 
 import csv
 import re
+
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from dpi.names import name_key
+from dpi.tidy_names import tidy_name
 
 POINT_SOURCES = ("2gis", "google", "osm", "manual")
 BBOX = (54.80, 24.60, 55.70, 25.50)  # lng min, lat min, lng max, lat max: Dubai emirate with a margin
@@ -99,7 +101,7 @@ def read_rows(path: Path) -> tuple[list[Cluster], list[str], list[str]]:
     with open(path, newline="", encoding="utf-8-sig") as f:
         for n, row in enumerate(csv.DictReader(f), start=2):
             r = {(k or "").strip().lower(): v for k, v in row.items()}
-            name = _first(r, "name", "project")
+            name = tidy_name(_first(r, "name", "project"))
             if not name:
                 problems.append(f"line {n}: no name")
                 continue

@@ -1,6 +1,7 @@
 /** Master communities as areas on the map: one outline and one name label each. Pure helpers, so they can be tested
  *  without a database. The shapes come from `masterAreaRows` in masterQueries.ts. */
 import { isHandChecked, masterNameAr, masterSlug } from "./masterCommunities";
+import { tidyName } from "./tidyName";
 
 export type MasterAreaRow = {
   name: string;
@@ -40,14 +41,15 @@ export function labelZoomForRank(rank: number): number {
 }
 
 export function toAreaCollection(rows: MasterAreaDbRow[]): GeoJSON.FeatureCollection {
-  const usable = rows.filter((r) => r.shape && r.lng != null && r.lat != null && r.w != null && r.s != null && r.e != null && r.n != null);
+  // A community outline needs at least two placed buildings: one tower with a stray master name is not an area on the map.
+  const usable = rows.filter((r) => r.placed >= 2 && r.shape && r.lng != null && r.lat != null && r.w != null && r.s != null && r.e != null && r.n != null);
   const ranked = [...usable].sort((a, b) => b.buildings - a.buildings || a.name.localeCompare(b.name));
   const rankOf = new Map(ranked.map((r, i) => [r.name, i]));
   return {
     type: "FeatureCollection",
     features: usable.map((r) => {
       const props: MasterAreaProps = {
-        name: r.name,
+        name: tidyName(r.name),
         nameAr: masterNameAr(r.name),
         slug: masterSlug(r.name),
         buildings: r.buildings,

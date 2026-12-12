@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+from dpi.load.poi_rules import HEALTH_WORDS, display_name, keep
 from dpi.matching.osm import OVERPASS_URL, USER_AGENT
 
 DUBAI_BBOX = (24.75, 54.85, 25.40, 55.65)  # south, west, north, east
@@ -127,7 +128,9 @@ def read_khda(path: Path) -> list[Poi]:
             }.items() if v}
             if _coarse(pt):
                 attrs["approx_location"] = True
-            out.append(Poi("school", "school", name, pt[0], pt[1], attrs))
+            if not keep("school", name):
+                continue
+            out.append(Poi("school", "school", display_name(name), pt[0], pt[1], attrs))
     return out
 
 
@@ -151,7 +154,14 @@ def read_sheryan(path: Path) -> list[Poi]:
                            _float(_pick(r, keys, "ycoordinate", "y_coordinate", "latitude", "y")))
             if not name or not pt:
                 continue
-            sub = next((s for word, s in _HEALTH_SUB if word in kind or word in name.lower()), "clinic")
+            sub = next((s for word, s in _HEALTH_SUB if word in kind or word in name.lower()), None)
+            # A row the file does not show to be a place of care (a jeweller, an app) is not "a clinic by default".
+            if sub is None and not HEALTH_WORDS.search(f"{kind} {name}"):
+                continue
+            sub = sub or "clinic"
+            if not keep("health", name):
+                continue
+            name = display_name(name)
             attrs = {"approx_location": True} if _coarse(pt) else {}
             if sub == "pharmacy":
                 out.append(Poi("daily_needs", "pharmacy", name, pt[0], pt[1], attrs))
@@ -221,10 +231,13 @@ def read_osm(overpass_json: dict) -> list[Poi]:
         if lat is None or lng is None:
             continue
         if not name:
-            if cat in ("lifestyle", "daily_needs") and sub not in ("park", "beach"):
-                continue  # unnamed shops and cafes are too noisy to list
-            name = {"bus": "Bus stop", "park": "Park", "beach": "Beach", "fuel": "Petrol station", "police": "Police station",
+            if cat in ("lifestyle", "daily_needs", "school", "health"):
+                continue  # unnamed shops, cafes, parks, beaches, schools and clinics cannot be told apart, so they are not listed
+            name = {"bus": "Bus stop", "fuel": "Petrol station", "police": "Police station",
                     "fire_station": "Fire station", "mosque": "Mosque", "government": "Government office"}.get(sub, sub.title())
+        elif cat not in ("transit", "civic") and not keep(cat, name):
+            continue
+        name = display_name(name)
         out.append(Poi(cat, sub, name, float(lng), float(lat), {"osm_id": f"{el.get('type')}/{el.get('id')}"}))
     return out
 

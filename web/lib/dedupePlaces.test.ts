@@ -14,3 +14,28 @@ describe("dedupePlaces", () => {
     expect(dedupePlaces([{ name: "Bus stop", distance_m: 120 }, { name: "Bus stop", distance_m: 400 }])).toHaveLength(2);
   });
 });
+
+describe("dedupePlaces, same place held twice", () => {
+  it("shows a school, mall or park once, at its nearest distance", () => {
+    const r = dedupePlaces([
+      { name: "Victory Heights Primary School", distance_m: 1300, category: "school", subcategory: "school" },
+      { name: "Victory Heights Primary School", distance_m: 1900, category: "school", subcategory: "school" },
+      { name: "The Dubai Mall", distance_m: 900, category: "lifestyle", subcategory: "mall" },
+      { name: "Dubai Mall", distance_m: 1400, category: "lifestyle", subcategory: "mall" },
+    ]);
+    expect(r.map((p) => `${p.name}|${p.distance_m}`)).toEqual(["Victory Heights Primary School|1300", "The Dubai Mall|900"]);
+  });
+  it("keeps the nearer one even when it comes second", () => {
+    const r = dedupePlaces([
+      { name: "X School", distance_m: 1900, category: "school", subcategory: "school" },
+      { name: "X School", distance_m: 1300, category: "school", subcategory: "school" },
+    ]);
+    expect(r.map((p) => p.distance_m)).toEqual([1300]);
+  });
+  it("keeps branches of a chain at different distances", () => {
+    expect(dedupePlaces([
+      { name: "Spinneys", distance_m: 300, category: "daily_needs", subcategory: "supermarket" },
+      { name: "Spinneys", distance_m: 1500, category: "daily_needs", subcategory: "supermarket" },
+    ])).toHaveLength(2);
+  });
+});
