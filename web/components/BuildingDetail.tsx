@@ -47,7 +47,7 @@ import {
   recentSales, salePriceRanges, siblingBuildings,
 } from "@/lib/queries";
 import { buildingVerdict } from "@/lib/verdict";
-import { yieldCaution } from "@/lib/yieldCaution";
+import { yieldCaution, psfCaution } from "@/lib/yieldCaution";
 import { benchmarkAreaName } from "@/lib/communities";
 import { SOURCES } from "@/lib/sources";
 import { change, median } from "@/lib/stats";
@@ -196,6 +196,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
         {!offPlan && <Stat term="gross-yield" label="Gross yield (estimate)" value={pct(midYield)} note="Median across bedroom types" meaning="Yearly rent as a share of the price, before service charges and other costs. Not a promised return." />}
       </section>
       {yieldNote && <p role="note" className="mt-2 rounded-md border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-sm">{t(yieldNote)}</p>}
+      {psfCaution(all?.sale_median_psf_12m) && <p role="note" className="mt-2 rounded-md border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-sm">{t(psfCaution(all?.sale_median_psf_12m)!)}</p>}
       <RentEvidence rentLevel={rentLevel} rentCount={all?.rent_count_12m} communityRent={communityAll?.rent_median_12m ?? null} offPlan={offPlan} />
       <SourceNote source={`${SOURCES.dldSales}; ${SOURCES.dldRents}`} date={periodEnd} estimate>
         Apartments only; 12 months to the newest sale. Gross yield = median rent ÷ median price, same bedroom type.{conversionNote ? ` ${conversionNote}` : ""}
@@ -327,7 +328,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
       )}
 
       <p className="hidden text-xs print:block">Printed from the building page for {b.name_en}, {b.community}. Data from DLD open data to {day(periodEnd)}. Estimate based on DLD data. Not a valuation or financial advice.</p>
-      <BuyChecklist offPlan={offPlan} sales12m={all?.sale_count_12m ?? 0} rentLevel={noRent ? null : rentLevel ?? null} rentCount={all?.rent_count_12m ?? 0} hasCompletionYear={b.completion_year != null} />
+      <BuyChecklist offPlan={offPlan} sales12m={all?.sale_count_12m ?? 0} rentLevel={noRent ? null : rentLevel ?? null} rentCount={all?.rent_count_12m ?? 0} hasCompletionYear={b.completion_year != null} serviceChargeKind={serviceCharge.kind} />
 
       <AboutNumbers periodEnd={periodEnd} saleCount={all?.sale_count_12m} rentCount={all?.rent_count_12m} rentLevel={rentLevel} offPlan={offPlan} />
 

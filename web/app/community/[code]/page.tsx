@@ -32,7 +32,7 @@ import { clustersInCommunity } from "@/lib/villaClusterQueries";
 import ClusterList from "@/components/ClusterList";
 import { makeT } from "@/lib/i18n";
 import { SOURCES } from "@/lib/sources";
-import { change } from "@/lib/stats";
+import { change, median } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -113,8 +113,7 @@ async function OfficialAreaPage({ code }: { code: string }) {
   const readyYoy = change(all?.sale_median_psf_ready_12m, all?.sale_median_psf_ready_prev_12m);
   const offplanYoy = change(all?.sale_median_psf_offplan_12m, all?.sale_median_psf_offplan_prev_12m);
   const scope = launchCommunity(code)?.scope;
-  const yields = summaries.filter((s) => s.rooms >= 0 && s.gross_yield != null).map((s) => s.gross_yield!).sort((a, b) => a - b);
-  const midYield = yields.length ? yields[Math.floor((yields.length - 1) / 2)] : null;
+  const midYield = median(summaries.filter((s) => s.rooms >= 0 && s.gross_yield != null).map((s) => s.gross_yield!));
 
   return (
     <main className="mx-auto max-w-5xl p-4 sm:p-6">

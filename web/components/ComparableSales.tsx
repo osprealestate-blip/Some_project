@@ -23,7 +23,7 @@ export default function ComparableSales({ rows, currency }: { rows: CompRow[]; c
       </div>
       <p className="mt-3 text-sm" aria-live="polite">
         {s.count === 0 ? "No sales match these filters." : s.medianPsf != null
-          ? <>{count(s.count)} sales, {day(s.from)} to {day(s.to)}. Middle value <strong>{formatMoney(convertFromAed(s.medianPsf, currency), currency)}/sq ft</strong>; the middle half sold between {count(convertFromAed(s.lowPsf!, currency))} and {count(convertFromAed(s.highPsf!, currency))}.</>
+          ? <>{count(s.count)} sales, {day(s.from)} to {day(s.to)}. Middle value <strong>{formatMoney(s.medianPsf, currency)}/sq ft</strong>; the middle half sold between {formatMoney(s.lowPsf!, currency)} and {formatMoney(s.highPsf!, currency)}.</>
           : <>{count(s.count)} {s.count === 1 ? "sale" : "sales"}, {day(s.from)} to {day(s.to)}. Too few for a middle value (needs 5).</>}
       </p>
       {list.length > 0 && (

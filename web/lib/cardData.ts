@@ -5,7 +5,7 @@ import {
   type Place, type RecentSale, type Summary,
 } from "./queries";
 import { change, median } from "./stats";
-import { yieldCaution } from "./yieldCaution";
+import { yieldCaution, psfCaution } from "./yieldCaution";
 import { benchmarkAreaName } from "./communities";
 import { makeT, type Lang } from "./i18n";
 import { routingConfig } from "./routing";
@@ -32,6 +32,8 @@ export type CardData = {
   areaLabel: string;
   /** Set when the yield is unusually high or rests on few sales or rents. Descriptive only. */
   yieldNote: string | null;
+  /** Set when the price per sq ft is unusually high. Descriptive only. */
+  psfNote: string | null;
   facilities: NearestFacility[];
   places: Place[];
   sales: RecentSale[];
@@ -66,7 +68,7 @@ export async function buildingCard(slug: string, lang: Lang = "en"): Promise<Car
       rentLevel: all?.rent_level ?? null, yield: bYield, change: change(all?.sale_median_psf_12m, all?.sale_median_psf_prev_12m),
       sales: all?.sale_count_12m ?? 0, rentCount: all?.rent_count_12m ?? 0,
     },
-    rows, verdict, areaLabel: benchmarkAreaName(b.community, b.dm_code), yieldNote: yieldCaution({ yield: bYield, sales: all?.sale_count_12m ?? 0, rents: all?.rent_count_12m ?? 0 }), benchmark: { psf: cAll?.sale_median_psf_12m ?? null, yield: cAll?.gross_yield ?? null }, facilities, places, sales, siblings,
+    rows, verdict, areaLabel: benchmarkAreaName(b.community, b.dm_code), psfNote: psfCaution(all?.sale_median_psf_12m), yieldNote: yieldCaution({ yield: bYield, sales: all?.sale_count_12m ?? 0, rents: all?.rent_count_12m ?? 0 }), benchmark: { psf: cAll?.sale_median_psf_12m ?? null, yield: cAll?.gross_yield ?? null }, facilities, places, sales, siblings,
     routing: routingConfig().enabled,
   };
 }
