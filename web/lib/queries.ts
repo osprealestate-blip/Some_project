@@ -7,6 +7,7 @@ import { one, query } from "./db";
 import type { Comparables } from "./fairPrice";
 import type { FacilityId, NearestFacility } from "./facilities";
 import type { NearbyPlace } from "./lifeScore";
+import { GENERIC_PLACE_NAMES, NOT_A_HEALTH_PLACE_PATTERN, NOT_A_SCHOOL_PATTERN, usablePoiSql } from "./placeNames";
 
 export const SALE_TYPES = ["apartment"];
 export const MIN_CONFIDENCE = 0.5; // buildings matched less surely than this stay hidden
@@ -323,8 +324,9 @@ export async function nearbyPlaces(b: Building, radius = 2000, perKind = 3): Pro
                 order by p.geom::geography <-> ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography) as n
          from pois p
         where p.active and ST_DWithin(p.geom::geography, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography, $3)
+          and ${usablePoiSql("p", 5, 6, 7)}
      ) x where n <= $4 order by distance_m`,
-    [b.lng, b.lat, radius, perKind],
+    [b.lng, b.lat, radius, perKind, GENERIC_PLACE_NAMES, NOT_A_HEALTH_PLACE_PATTERN, NOT_A_SCHOOL_PATTERN],
   );
 }
 
@@ -353,8 +355,9 @@ export async function nearestFacilities(lng: number, lat: number): Promise<Neare
                 ST_Distance(o.geom::geography, pt.g::geography) as distance_m
            from pois o, pt
           where o.active and o.category = k.cat and (k.sub is null or o.subcategory = k.sub)
+            and ${usablePoiSql("o", 3, 4, 5)}
           order by o.geom <-> pt.g limit 1) p`,
-    [lng, lat],
+    [lng, lat, GENERIC_PLACE_NAMES, NOT_A_HEALTH_PLACE_PATTERN, NOT_A_SCHOOL_PATTERN],
   );
   return rows.map((r) => ({ id: r.id, name: r.name, distanceM: Math.round(r.distance_m), lng: r.lng, lat: r.lat, approx: !!r.attributes?.approx_location }));
 }

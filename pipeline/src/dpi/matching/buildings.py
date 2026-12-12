@@ -26,6 +26,7 @@ from pathlib import Path
 
 from dpi.matching import rents
 from dpi.names import is_blank, name_key
+from dpi.tidy_names import tidy_name
 
 MIN_SALES = 3  # a name needs this many counted sales before it becomes a building page
 
@@ -65,7 +66,7 @@ def display_name(spellings: Counter) -> str:
     raw = " ".join(raw.split())
     if raw.isupper() or raw.islower():
         raw = " ".join(w if w.isdigit() else w[:1].upper() + w[1:].lower() for w in raw.split())
-    return raw
+    return tidy_name(raw)
 
 
 def slugify(text: str) -> str:

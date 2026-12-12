@@ -98,6 +98,10 @@ def main(argv: list[str] | None = None) -> int:
     lp.add_argument("--fetch-osm", action="store_true")
     lp.add_argument("--save-osm", type=Path)
     lp.add_argument("--source-date", required=True, help="YYYY-MM-DD of the files (or of the OSM download)")
+    cp = sub.add_parser("clean-pois", help="Switch off nearby places that are generic, mislabelled or listed twice (dry run unless --apply)")
+    cp.add_argument("--apply", action="store_true")
+    tn = sub.add_parser("tidy-names", help="Fix display names like 'Tfg', 'Wharf Ii', 'springs-phase-2' (dry run unless --apply)")
+    tn.add_argument("--apply", action="store_true")
     lm = sub.add_parser("fetch-landmarks",
                         help="Well-known venues from OpenStreetMap, written to the map's landmarks file (no database needed)")
     lm.add_argument("--osm-json", type=Path, help="use a saved Overpass answer instead of downloading")
@@ -352,6 +356,18 @@ def main(argv: list[str] | None = None) -> int:
                     args.save_osm.write_text(json.dumps(data), encoding="utf-8")
             if data:
                 print("OpenStreetMap places:", pois.replace_source(conn, "osm", sd, pois.read_osm(data)))
+    elif args.cmd == "clean-pois":
+        from dpi.db import connect
+        from dpi.load import poi_rules
+
+        with connect() as conn:
+            print(poi_rules.clean(conn, apply=args.apply))
+    elif args.cmd == "tidy-names":
+        from dpi.db import connect
+        from dpi.tidy_names import run
+
+        with connect() as conn:
+            print(run(conn, apply=args.apply))
     elif args.cmd == "fetch-landmarks":
         import json
 
