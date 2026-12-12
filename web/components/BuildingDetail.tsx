@@ -30,6 +30,8 @@ import RentEvidence from "@/components/RentEvidence";
 import CoverageNotice from "@/components/CoverageNotice";
 import EvidenceProfile from "@/components/EvidenceProfile";
 import RentVsBuy from "@/components/RentVsBuy";
+import BeforeYouSign from "@/components/BeforeYouSign";
+import { beforeYouSign } from "@/lib/beforeYouSign";
 import { evidenceProfile } from "@/lib/evidenceProfile";
 import { rentVsBuyRows } from "@/lib/rentVsBuy";
 import { resolveServiceCharge } from "@/lib/serviceCharge";
@@ -121,6 +123,10 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
     geomSource: placed ? b.geom_source : null, floors: b.floors, unitCount: b.unit_count, completionYear: b.completion_year,
   });
   const priceRanges = await salePriceRanges(b.id, periodEnd).catch(() => []);
+  const sign = beforeYouSign({
+    summaries, serviceCharge, associationName: scBuilding?.assoc_name ?? null, verdict, grossYield: glanceYield,
+    rentLevel: noRent ? null : rentLevel ?? null, communityRent: communityAll?.rent_median_12m ?? null, offPlan, sales12m: all?.sale_count_12m,
+  });
   const rentVsBuy = rentVsBuyRows(summaries, priceRanges, serviceCharge.psf);
 
   return (
@@ -184,6 +190,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
         </p>
       )}
       {noRent && !offPlan && (all?.sale_count_12m ?? 0) > 0 && <p className="mt-2 text-sm text-[var(--muted)]">{EMPTY_TEXT.noRents}</p>}
+      <BeforeYouSign data={sign} periodEnd={periodEnd} currency={currency} slug={b.slug} />
       <RentVsBuy rows={rentVsBuy} periodEnd={periodEnd} currency={currency} serviceCharge={serviceCharge} />
       <EvidenceProfile rows={evidence} />
       <ViewToggle />
