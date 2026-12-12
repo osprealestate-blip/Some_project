@@ -1,9 +1,10 @@
+import { SITE_NAME } from "@/lib/seo";
 import { hasDatabase } from "@/lib/db";
 import { OG_SIZE, ogCard } from "@/lib/ogCard";
 import { buildingBySlug } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
-export const alt = "Building on Dubai building intelligence";
+export const alt = `Building on ${SITE_NAME}`;
 export const size = OG_SIZE;
 export const contentType = "image/png";
 

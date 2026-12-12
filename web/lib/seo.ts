@@ -3,7 +3,8 @@
  *  next to their source and date. */
 import type { Metadata } from "next";
 
-export const SITE_NAME = "Dubai building intelligence";
+/** Brand name. Set NEXT_PUBLIC_SITE_NAME when the brand is chosen; until then the working name is used. */
+export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME?.trim() || "Dubai building intelligence";
 
 /** `title` is the page title without the site name (the layout template adds it). `path` is the page's own path. */
 export function pageMetadata({ title, description, path, noindex = false }: { title: string; description: string; path: string; noindex?: boolean }): Metadata {
