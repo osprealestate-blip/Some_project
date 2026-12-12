@@ -1,0 +1,81 @@
+import Link from "next/link";
+import SourceNote from "@/components/SourceNote";
+import type { Currency } from "@/config/currency";
+import { DEFAULT_COST_CONFIG } from "@/config/costs";
+import type { BeforeYouSign as Block } from "@/lib/beforeYouSign";
+import { formatAedWithConverted, pct, roomsLabel } from "@/lib/format";
+import { SOURCES } from "@/lib/sources";
+
+const NA = "Not available";
+const TONE = { good: "var(--good)", limited: "var(--warn)", low: "var(--muted)" } as const;
+
+function Row({ label, children, na = false }: { label: string; children: React.ReactNode; na?: boolean }) {
+  return (
+    <div className="py-2.5">
+      <dt className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">{label}</dt>
+      <dd className={`mt-0.5 text-sm ${na ? "text-[var(--muted)]" : ""}`}>{children}</dd>
+    </div>
+  );
+}
+
+/** One block on every building page: service charge, rent, net yield, price check and how sure we are. Missing means "Not available". */
+export default function BeforeYouSign({ data, periodEnd, currency, slug }: { data: Block; periodEnd: string | null; currency: Currency; slug: string }) {
+  const { serviceCharge: sc, rents, netYield, verdict, confidence } = data;
+  const money = (n: number) => formatAedWithConverted(n, currency);
+  return (
+    <section aria-labelledby="before-you-sign" className="mt-4 rounded-xl border border-[var(--accent)] bg-[var(--panel)] p-4">
+      <h2 id="before-you-sign" className="text-base font-semibold">Before you sign</h2>
+      <p className="text-xs text-[var(--muted)]">What this building's own records say, in one place.</p>
+      <dl className="mt-2 divide-y divide-[var(--border)]">
+        <Row label="Service charge" na={!sc.filed}>
+          {sc.filed ? (
+            <>
+              <span className="font-semibold tabular-nums">AED {sc.psf.toFixed(2)} per sq ft a year</span>, {sc.year} approved budget{sc.association ? ` (${sc.association})` : ""}.
+              <span className="block text-xs text-[var(--muted)]">A budget per sq ft, not your bill: multiply by your flat's size. Your unit's actual statement can differ.</span>
+            </>
+          ) : (
+            <>
+              {NA}. We hold no filed figure for this building.
+              <span className="block text-xs">Figures below use an assumed AED {sc.psf} per sq ft a year{sc.kind === "community" ? " (median of filed buildings in this area)" : ""}. Ask the seller for the latest statement.</span>
+            </>
+          )}
+        </Row>
+        <Row label="Real median rent" na={rents.lines.length === 0}>
+          {rents.lines.length === 0 ? (
+            <>{NA}. {rents.tier.line}</>
+          ) : (
+            <>
+              <ul className="space-y-0.5 tabular-nums">
+                {rents.lines.map((r) => <li key={r.rooms}>{roomsLabel(r.rooms)}: <strong className="font-semibold">{money(r.annualRent)}</strong> a year <span className="text-xs text-[var(--muted)]">({r.contracts} contracts)</span></li>)}
+              </ul>
+              <span className="block text-xs text-[var(--muted)]">{rents.tier.label}. {rents.tier.line}</span>
+            </>
+          )}
+        </Row>
+        <Row label="Net yield after costs" na={netYield.net == null}>
+          {netYield.net == null ? (
+            <>{NA}. {netYield.reason}</>
+          ) : (
+            <>
+              <span className="font-semibold tabular-nums">{pct(netYield.net)}</span>{netYield.gross != null && <span className="text-[var(--muted)]"> (gross {pct(netYield.gross)} before costs)</span>}
+              <span className="block text-xs text-[var(--muted)]">
+                Rent less service charge{netYield.assumedServiceCharge ? " (assumed)" : ""}, upkeep (AED {DEFAULT_COST_CONFIG.maintenancePsf} per sq ft) and {DEFAULT_COST_CONFIG.vacancyPct}% empty time, over the typical price. Median across bedroom types. Before any mortgage.
+              </span>
+            </>
+          )}
+        </Row>
+        <Row label="Price check" na={!verdict}>
+          {verdict ? verdict.text : NA}
+          <span className="block text-xs text-[var(--muted)]">Compared with this building's own recent sales. <Link className="link" href={`/tools/fair-price?building=${slug}`}>Check an asking price</Link>. Not a valuation.</span>
+        </Row>
+        <Row label="Data confidence">
+          <span className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-2 w-2 rounded-full" style={{ background: TONE[confidence.level] }} /><strong className="font-semibold">{confidence.label}</strong></span>: {confidence.detail}.
+          <span className="block text-xs text-[var(--muted)]">Sales evidence. Rent evidence is described above.</span>
+        </Row>
+      </dl>
+      <SourceNote source={sc.filed ? `${SOURCES.dldSales}; ${SOURCES.dldRents}; ${SOURCES.dldServiceCharges}` : `${SOURCES.dldSales}; ${SOURCES.dldRents}`} date={periodEnd} estimate>
+        Apartments only, 12-month medians.
+      </SourceNote>
+    </section>
+  );
+}
