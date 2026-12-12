@@ -75,7 +75,7 @@ function Tile({ label, value, note }: { label: string; value: string; note?: str
   return (
     <div className="min-w-0 rounded-lg bg-white/[0.06] px-2.5 py-2 ring-1 ring-white/10">
       <div className="truncate text-[11px] text-[var(--muted)]">{t(label)}</div>
-      <div className="mt-0.5 truncate text-[15px] font-semibold tabular-nums">{value}</div>
+      <div className="mt-0.5 break-words text-[15px] font-semibold leading-tight tabular-nums">{value}</div>
       {note && <div className="truncate text-[10.5px] text-[var(--muted)]">{t(note)}</div>}
     </div>
   );

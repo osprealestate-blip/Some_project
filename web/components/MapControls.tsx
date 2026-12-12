@@ -80,8 +80,9 @@ export default function MapControls(p: Props) {
     return (
       <button
         type="button"
+        data-map-legend-chip
         onClick={() => setOpen(true)}
-        className="absolute bottom-[5.5rem] start-2 z-10 flex items-center gap-2 rounded-full sm:bottom-auto sm:start-auto sm:end-2 sm:top-2 border border-[var(--border)] bg-[var(--panel)]/95 px-3 py-1.5 text-xs shadow-md backdrop-blur"
+        className="absolute bottom-[8.25rem] start-2 z-10 flex items-center gap-2 rounded-full sm:bottom-auto sm:start-auto sm:end-2 sm:top-2 border border-[var(--border)] bg-[var(--panel)]/95 px-3 py-1.5 text-xs shadow-md backdrop-blur"
         aria-expanded="false"
       >
         <span className="inline-block h-2.5 w-12 rounded-full" style={{ background: gradient(p.legend.filter((l) => l.cls >= 0).map((l) => l.color)) }} />
@@ -92,7 +93,7 @@ export default function MapControls(p: Props) {
   }
 
   return (
-    <div data-map-legend className="absolute bottom-[5.5rem] start-2 z-10 max-md:z-30 flex max-h-[calc(100%-7rem)] w-[min(300px,calc(100%-1rem))] sm:bottom-auto sm:start-auto sm:end-2 sm:top-2 sm:max-h-[calc(100%-9rem)] flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]/95 text-xs shadow-lg backdrop-blur">
+    <div data-map-legend className="absolute bottom-[8.25rem] start-2 z-10 max-md:z-30 flex max-h-[calc(100%-11rem)] w-[min(300px,calc(100%-1rem))] sm:bottom-auto sm:start-auto sm:end-2 sm:top-2 sm:max-h-[calc(100%-9rem)] flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]/95 text-xs shadow-lg backdrop-blur">
       <div className="flex items-center gap-1.5 border-b border-[var(--border)] px-2.5 py-2">
         {metricSelect}
         {!p.compact && (

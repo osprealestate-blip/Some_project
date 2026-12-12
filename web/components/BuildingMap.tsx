@@ -30,6 +30,7 @@ import { FACILITIES, iconSvg, km, type FacilityId, type NearestFacility } from "
 import { useLang, useT } from "./LangProvider";
 import type { T } from "@/lib/i18n";
 import { tLegend } from "@/lib/i18n";
+import { declutter, type Box } from "@/lib/declutter";
 import MapSidebar from "./MapSidebar";
 import { addTransitLayers, DEFAULT_OVERLAYS, setOverlayVisibility, type Overlays } from "@/lib/transitLayers";
 import { burjParts, isBurjKhalifa } from "@/lib/burj";
@@ -494,6 +495,13 @@ export default function BuildingMap({
     });
     mapRef.current = map;
     map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: MAP_ATTRIBUTION }));
+    // MapLibre opens the credits as a wide box at first. On a phone that box sits on the colour bar, so it starts as the ⓘ button
+    // (the credits stay one tap away, and the page footer repeats them).
+    if (container.current.clientWidth < 768) {
+      const attrib = container.current.querySelector(".maplibregl-ctrl-attrib");
+      attrib?.removeAttribute("open");
+      attrib?.classList.remove("maplibregl-compact-show");
+    }
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
     map.on("style.load", () => setStyleGen((g) => g + 1));
     // Says so when the smaller buildings are left out at this zoom.
@@ -1412,6 +1420,9 @@ export default function BuildingMap({
     const src = map.getSource("dpi-nearby") as maplibregl.GeoJSONSource | undefined;
     const from = selected ? raw?.features.find((x) => x.properties.slug === selected)?.properties : null;
     const markers: maplibregl.Marker[] = [];
+    const labelItems: { marker: maplibregl.Marker; el: HTMLElement; base: [number, number]; top: boolean }[] = [];
+    const pinItems: { lngLat: [number, number] }[] = [];
+    let stopSpread = () => {};
     if (src) src.setData(nearby && from ? routeLines(facilities, hiddenKinds, routes) : EMPTY);
     if (nearby && from) {
       const visible = facilities.filter((f) => !hiddenKinds.includes(f.id));
@@ -1445,8 +1456,25 @@ export default function BuildingMap({
         lab.textContent = r ? `${kindLabel} ${minutesLabel(r.minutes, routeMode, tt)} · ${kmu(r.distanceM)}`
           : routingOn && routes[f.id] === null ? `${kindLabel} · ${tt("no route found")} · ${straight}`
           : `${kindLabel} · ${straight}`;
-        markers.push(new maplibregl.Marker(r ? { element: lab } : { element: lab, anchor: "top", offset: [0, 18] }).setLngLat(labelPoint(from, f, r)).addTo(map));
+        const baseOffset: [number, number] = r ? [0, 0] : [0, 18];
+        const labMarker = new maplibregl.Marker(r ? { element: lab } : { element: lab, anchor: "top", offset: baseOffset }).setLngLat(labelPoint(from, f, r)).addTo(map);
+        markers.push(labMarker);
+        labelItems.push({ marker: labMarker, el: lab, base: baseOffset, top: !r });
+        pinItems.push({ lngLat: [f.lng, f.lat] });
       }
+      // Pins and labels that fall on top of each other on a small screen are moved apart (labels only; pins stay on their place).
+      const spread = () => {
+        const obstacles: Box[] = pinItems.map(({ lngLat }) => { const p = map.project(lngLat); return { x: p.x - 15, y: p.y - 15, w: 30, h: 30 }; });
+        const boxes: Box[] = labelItems.map(({ marker, el, base, top }) => {
+          const p = map.project(marker.getLngLat()); const w = el.offsetWidth, h = el.offsetHeight;
+          return { x: p.x - w / 2, y: top ? p.y + base[1] : p.y - h / 2, w, h };
+        });
+        const dys = declutter(obstacles, boxes);
+        labelItems.forEach(({ marker, base }, i) => marker.setOffset([base[0], base[1] + dys[i]]));
+      };
+      spread();
+      map.on("moveend", spread);
+      stopSpread = () => map.off("moveend", spread);
       // The building plus every place with a line. Fit when the lines first appear (once there is something to show);
       // choosing which kinds to show moves nothing.
       fitPts.current = pickFitPoints([from.lng, from.lat], visible.map((f): [number, number] => [f.lng, f.lat]));
@@ -1455,7 +1483,7 @@ export default function BuildingMap({
       fitPts.current = [];
       wasNearby.current = false;
     }
-    return () => markers.forEach((m) => m.remove());
+    return () => { stopSpread(); markers.forEach((m) => m.remove()); };
   }, [cardMode, nearby, facilities, hiddenKinds, selected, raw, styleGen, routes, routingOn, routeMode, lang]);
 
   // ?m= changes after the map opened (a start choice) switch the colour layer too.
@@ -1625,7 +1653,7 @@ export default function BuildingMap({
         <ForYouPanel features={raw?.features.map((f) => f.properties) ?? []} currency={currency} periodEnd={raw?.meta?.periodEnd ?? null} onPick={(slug) => select(slug)} onClose={() => setForYou(false)} />
       )}
       {cardMode && !inCommunities && thinned && !selected && (
-        <p role="status" className="pointer-events-none absolute inset-x-0 bottom-[4.75rem] z-10 flex justify-center px-2 md:bottom-[4.5rem]">
+        <p role="status" className="pointer-events-none absolute inset-x-0 bottom-[5.25rem] z-10 flex justify-center px-2 md:bottom-[4.5rem]">
           <span className="rounded-full bg-[var(--panel)]/95 px-3 py-1 text-xs text-[var(--muted)] shadow-md backdrop-blur">{t("Showing the busiest buildings (10+ sales). Zoom in to see all.")}</span>
         </p>
       )}

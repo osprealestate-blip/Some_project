@@ -160,6 +160,8 @@ html:not([data-view="advanced"]) .adv-only { display: none; }
 html[lang="ar"] body { font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, sans-serif; }
 html[lang="ar"] [dir="ltr"] { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
+@media (max-width: 767px) { html[data-filter-open] [data-map-legend], html[data-filter-open] [data-map-legend-chip] { display: none; } }
+
 /* Map credits: links are underlined so they do not rely on colour alone (WCAG 1.4.1). */
 .maplibregl-ctrl.maplibregl-ctrl-attrib a { text-decoration: underline !important; }
 

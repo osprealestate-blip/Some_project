@@ -247,17 +247,6 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
         </section>
       )}
 
-      <section className={`adv-only mt-8 grid gap-6 ${panel ? "" : "lg:grid-cols-2"}`}>
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-4">
-          <LineChart title="Median sale price per sq ft, by quarter" points={series.sales} unit="psf" countLabel="sales" currency={currency} />
-          <SourceNote source={SOURCES.dldSales} date={periodEnd} />
-        </div>
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-4">
-          <LineChart title={`Median annual rent, by quarter${series.rentLevel === "project" ? " (whole project)" : series.rentLevel === "estimated" ? " (estimated)" : ""}`} points={series.rents} unit="aed" countLabel="contracts" currency={currency} />
-          <SourceNote source={SOURCES.dldRents} date={periodEnd} />
-        </div>
-      </section>
-
       <Section id="sale-prices" title="Sale prices and rentals" adv>
         <RoomsTable rows={summaries} currency={currency} />
         <p className="mt-1 text-xs text-[var(--muted)]">* Estimate. Rows need 3 or more deals for a median.{rentLevel === "project" ? " Rents are for the whole project, because DLD rent contracts name the project, not the tower." : ""}{rentLevel === "estimated" ? " Rent contracts do not name the tower, so some were placed in this building because their exact size and bedrooms match flats sold here and in no other tower nearby. Estimated." : ""}</p>

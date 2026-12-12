@@ -29,6 +29,11 @@ export default function MapFilterMenu() {
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [open]);
+  // While the filter list is open on a phone, the colour legend steps aside (see globals.css) so the two never overlap.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-filter-open", open);
+    return () => document.documentElement.removeAttribute("data-filter-open");
+  }, [open]);
   const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-xs ${on ? "border-[var(--accent)] bg-[var(--accent)] text-white" : "border-[var(--border)] hover:bg-[var(--grid)]"}`;
   return (
     <div className="shrink-0">
@@ -36,7 +41,7 @@ export default function MapFilterMenu() {
         {t("Filters")}{cur ? " •" : ""}
       </button>
       {open && createPortal(
-        <div id="map-filter-menu" role="region" aria-label={t("Map filters")} className="dpi-glass fixed bottom-24 left-1/2 z-20 max-md:z-[35] w-72 max-h-[calc(100dvh-10.5rem)] overflow-y-auto overscroll-contain max-w-[calc(100vw-24px)] -translate-x-1/2 rounded-2xl p-3 text-start">
+        <div id="map-filter-menu" role="region" aria-label={t("Map filters")} className="dpi-glass fixed bottom-24 left-1/2 z-20 max-md:bottom-[7.5rem] max-md:z-[35] w-72 max-h-[calc(100dvh-10.5rem)] max-md:max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain max-w-[calc(100vw-24px)] -translate-x-1/2 rounded-2xl p-3 text-start">
           <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">{t("Building use")}</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {USE_FILTERS.map((u) => <button key={u} type="button" aria-pressed={cur?.type === "use" && cur.value === u} className={chip(cur?.type === "use" && cur.value === u)} onClick={() => setFilter({ type: "use", value: u })}>{t(USE_CHIP[u])}</button>)}
