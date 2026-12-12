@@ -1,3 +1,4 @@
+import { day } from "@/lib/format";
 import { summariseSchools, type SchoolRatingRow } from "@/lib/schoolSummary";
 import { POI_SOURCE } from "@/lib/sources";
 
@@ -32,7 +33,7 @@ export default function SchoolSummary({ rows, sourceDate }: { rows: SchoolRating
         </tbody>
       </table>
       <p className="mt-2 text-xs text-[var(--muted)]">
-        Source: {POI_SOURCE.khda}{sourceDate ? `, loaded ${sourceDate}` : ""}. Straight-line distances, not travel time. School positions are rounded to about 1 km, so counts near the edge of a radius can be off. Ratings are KHDA&apos;s own; a count says nothing about places or fit.
+        Source: {POI_SOURCE.khda}{sourceDate ? `, loaded ${day(sourceDate)}` : ""}. Straight-line distances, not travel time. School positions are rounded to about 1 km, so counts near the edge of a radius can be off. Ratings are KHDA&apos;s own; a count says nothing about places or fit.
       </p>
     </div>
   );

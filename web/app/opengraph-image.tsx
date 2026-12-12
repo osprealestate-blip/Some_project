@@ -1,6 +1,7 @@
+import { SITE_NAME } from "@/lib/seo";
 import { OG_SIZE, ogCard } from "@/lib/ogCard";
 
-export const alt = "Dubai building intelligence";
+export const alt = SITE_NAME;
 export const size = OG_SIZE;
 export const contentType = "image/png";
 

@@ -1,9 +1,10 @@
+import { SITE_NAME } from "@/lib/seo";
 import { launchCommunity } from "@/lib/communities";
 import { hasDatabase } from "@/lib/db";
 import { resolveMaster } from "@/lib/masterQueries";
 import { OG_SIZE, ogCard } from "@/lib/ogCard";
 
-export const alt = "Community on Dubai building intelligence";
+export const alt = `Community on ${SITE_NAME}`;
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
