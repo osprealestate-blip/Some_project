@@ -24,7 +24,7 @@ const sharedStats = unstable_cache(async () => {
   const v = await loadHomeStats();
   if (!v) throw new Error("home stats unavailable"); // a failed load is not cached
   return v;
-}, ["home-stats-v2"], { revalidate: 6 * 3600 });
+}, ["home-stats-v3"], { revalidate: 6 * 3600 });
 
 async function loadHomeStats(): Promise<HomeStats | null> {
   let value: HomeStats | null = null;

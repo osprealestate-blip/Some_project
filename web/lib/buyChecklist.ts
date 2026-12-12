@@ -9,13 +9,15 @@ export const OFFICIAL_LINKS: OfficialLink[] = [
   { id: "rest", label: "Dubai REST (real estate services)", url: "https://dubairest.gov.ae" },
 ];
 
-export type ChecklistFacts = { offPlan: boolean; sales12m: number; rentLevel: "building" | "project" | "estimated" | null; rentCount: number; hasCompletionYear: boolean };
+export type ChecklistFacts = { offPlan: boolean; sales12m: number; rentLevel: "building" | "project" | "estimated" | null; rentCount: number; hasCompletionYear: boolean;
+  /** Where the service-charge figure comes from (lib/serviceCharge.ts). Omitted = unknown, treated as assumed. */
+  serviceChargeKind?: "building" | "community" | "assumed" };
 export type CheckItem = { id: string; text: string; why?: string };
 
 export function buyChecklist(f: ChecklistFacts): CheckItem[] {
   const items: CheckItem[] = [
     { id: "deed", text: "Ask the seller for the title deed and check it with the Dubai Land Department.", why: "Confirms the seller is the registered owner." },
-    { id: "charges", text: "Ask for the latest service-charge statement and any unpaid amounts for the unit.", why: "We do not hold real service charges; the cost figures here use an assumed rate." },
+    { id: "charges", text: "Ask for the latest service-charge statement and any unpaid amounts for the unit.", why: f.serviceChargeKind === "building" ? "The figure on this page is the filed budget per sq ft, not your unit's actual bill." : "We hold no filed service charge for this building; the cost figures here use an assumed rate." },
     { id: "comps", text: "Compare the asking price with the comparable sales on this page, for the same bedrooms and size.", why: "A price per sq ft far from the middle value needs an explanation." },
     { id: "advice", text: "Have a lawyer or licensed adviser read the contract before you pay a deposit." },
   ];

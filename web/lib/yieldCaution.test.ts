@@ -25,3 +25,12 @@ describe("benchmarkAreaName", () => {
     expect(benchmarkAreaName("Somewhere", null)).toBe("Somewhere");
   });
 });
+
+import { psfCaution } from "./yieldCaution";
+describe("psfCaution", () => {
+  it("flags 8,000 AED per sq ft and above, nothing below", () => {
+    expect(psfCaution(10063)).toMatch(/Very high price per sq ft/);
+    expect(psfCaution(7999)).toBeNull();
+    expect(psfCaution(null)).toBeNull();
+  });
+});

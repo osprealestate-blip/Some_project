@@ -34,7 +34,7 @@ export default function CompareTable({ figures, currency }: { figures: CompareFi
         { label: "Median annual rent", cell: (f) => formatShortPrice(f.rent, currency) },
         { label: "Rent figure is for", cell: (f) => rentBasis(f) },
         { label: "Rent contracts", cell: (f) => (f.rentContracts == null ? "–" : count(f.rentContracts)) },
-        { label: "Gross yield", cell: (f) => pct(f.grossYield) },
+        { label: "Gross yield (median across bedroom types)", cell: (f) => pct(f.grossYield) },
       ],
     },
   ];

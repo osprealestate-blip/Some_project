@@ -15,7 +15,7 @@ import { communityState, isHandChecked, masterEvidence, masterNameAr, masterSlug
 import { masterPage } from "@/lib/masterQueries";
 import { freshnessStamps } from "@/lib/queries";
 import { SOURCES } from "@/lib/sources";
-import { change } from "@/lib/stats";
+import { change, median } from "@/lib/stats";
 import { clustersInMaster } from "@/lib/villaClusterQueries";
 
 const TONE = { Available: "var(--good)", Partial: "var(--warn)", "Not available": "var(--muted)" } as const;
@@ -44,8 +44,7 @@ export default async function MasterCommunityPage({ name }: { name: string }) {
   const lfl = all?.like_for_like_change ?? null;
   const readyYoy = change(all?.sale_median_psf_ready_12m, all?.sale_median_psf_ready_prev_12m);
   const offplanYoy = change(all?.sale_median_psf_offplan_12m, all?.sale_median_psf_offplan_prev_12m);
-  const yields = summaries.filter((s) => s.rooms >= 0 && s.gross_yield != null).map((s) => s.gross_yield!).sort((a, b) => a - b);
-  const midYield = yields.length ? yields[Math.floor((yields.length - 1) / 2)] : null;
+  const midYield = median(summaries.filter((s) => s.rooms >= 0 && s.gross_yield != null).map((s) => s.gross_yield!));
   const conversionNote = getConversionNote(currency);
   const oneArea = areas.length === 1 ? areas[0] : null;
   const dev = developers.map((d) => d.name).join(", ");

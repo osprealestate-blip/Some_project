@@ -133,7 +133,7 @@ export default function MapControls(p: Props) {
           })}
         </ul>
         <p className="mt-1.5 text-[11px] leading-snug text-[var(--muted)]">
-          {t("Click a row to hide or show it. Grey: too few deals for a figure.")}{" "}
+          {t("Click a row to hide or show it. Grey: too few deals for a figure.")}{" "}{t("The rows count the buildings drawn on this map; buildings with figures but no position are listed on their pages only.")}{" "}
           {t("Source")}: {tList(t, def.source)}{p.periodEnd ? `, ${t("data to {date}", { date: day(p.periodEnd) })}` : ""}.
           {def.estimate && <> <strong className="font-medium">{t(DISCLAIMER)}</strong></>}
         </p>

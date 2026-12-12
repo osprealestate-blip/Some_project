@@ -19,3 +19,11 @@ export function yieldCaution(i: YieldCautionInput): string | null {
   }
   return null;
 }
+
+/** A plain note for a price per sq ft far above what most of Dubai shows. It describes the figure and changes none:
+ *  a few large or unusual units can pull a building's median up. Line = AED 8,000 per sq ft (the figure is in AED). */
+export const HIGH_PSF = 8000;
+export function psfCaution(psf: number | null | undefined): string | null {
+  if (psf == null || psf < HIGH_PSF) return null;
+  return "Very high price per sq ft for Dubai. Check the sales behind it (unit sizes and types) before comparing it with other buildings.";
+}
