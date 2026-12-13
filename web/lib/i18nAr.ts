@@ -322,6 +322,7 @@ export const AR: Record<string, string> = {
   "Median": "الوسيط",
   "{n} sales": "{n} عملية بيع",
   "Data up to": "البيانات حتى",
+  "Sales and rents are DLD open data and are refreshed in batches, so the newest days are not included.": "المبيعات والإيجارات بيانات مفتوحة من دائرة الأراضي والأملاك في دبي وتُحدَّث على دفعات، لذلك لا تشمل الأيام الأحدث.",
   "not available": "غير متوفر",
   "Data confidence:": "موثوقية البيانات:",
   "Good": "جيدة",

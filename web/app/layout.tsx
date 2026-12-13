@@ -4,6 +4,7 @@ import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { siteUrl } from "@/lib/site";
+import { SITE_NAME } from "@/lib/seo";
 import { LangPage, LangProvider } from "@/components/LangProvider";
 import { dirOf, makeT } from "@/lib/i18n";
 import { getServerLang } from "@/lib/lang";
@@ -11,9 +12,9 @@ import { BubbleProvider } from "@/components/Bubble";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: "Dubai building intelligence", template: "%s · Dubai building intelligence" },
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: "Dubai, building by building: prices, rents and yields from official DLD open data.",
-  openGraph: { type: "website", siteName: "Dubai building intelligence", locale: "en_AE" },
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_AE" },
   twitter: { card: "summary_large_image" },
 };
 

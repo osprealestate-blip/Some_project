@@ -13,7 +13,7 @@ import { launchCommunities } from "@/lib/queries";
 import { change } from "@/lib/stats";
 import { SOURCES } from "@/lib/sources";
 
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, SITE_NAME } from "@/lib/seo";
 import { absoluteUrl, siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -77,7 +77,7 @@ export default async function Home() {
   const cards = await loadCards();
   const byCode = new Map(cards?.map((c) => [c.dm_code, c]));
   const asOf = cards?.find((c) => c.summary)?.summary?.period_end ?? null;
-  const jsonLd = { "@context": "https://schema.org", "@type": "WebSite", name: "Dubai building intelligence", url: absoluteUrl("/", siteUrl()), inLanguage: ["en", "ar"] };
+  const jsonLd = { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/", siteUrl()), inLanguage: ["en", "ar"] };
   return (
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
