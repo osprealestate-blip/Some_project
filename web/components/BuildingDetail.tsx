@@ -161,6 +161,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
         </p>
       )}
       {!panel && <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"><Link className="link" href={`/compare?ids=${b.slug}`}>Compare with other buildings</Link><PrintButton /></p>}
+      <WhatsAppButton name={b.name_en} slug={b.slug} compact />
       <AtAGlance
         verdict={verdict}
         tiles={[
