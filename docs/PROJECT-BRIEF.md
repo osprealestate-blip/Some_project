@@ -17,7 +17,7 @@ Live (VPS, the only target): https://213-190-4-3.sslip.io
 | Investor | "What rent and yield does this building really get, after service charges?" | Building page, /invest, compare |
 | Renter (largest group) | "Is my rent or renewal fair? What do neighbours pay?" | Building page rents, rent increase calculator |
 | Owner | "What did homes like mine sell for?" | Building page, /own |
-| Agent (incl. OSP) | "Give my client one honest link about this building." | Building page, print/PDF, share link |
+| Agent | "Give my client one honest link about this building." | Building page, print/PDF, share link |
 
 ## The selling point (one line)
 **"Check the building before you sign."** Registered prices, real rents and the real service charge for
@@ -55,7 +55,7 @@ chatbot, user accounts, unit-level data, short-term rental data, demographics, s
 2. The building check: asking-price box on every building page, full buying cost, WhatsApp share card.
 3. Renters: "my rent vs this building" renewal helper.
 4. Coverage: place the remaining towers, more rents linked, completion year, data refresh routine.
-5. Growth on zero budget: Search Console, own domain (owner decision), monthly data pages, OSP agents as first users.
+5. Growth on zero budget: Search Console, own domain (owner decision), monthly data pages, estate agents as first users.
 
 ## How a worker reports
 Open one PR per brief, on the branch you were given. In the PR say: what changed, how you checked it
