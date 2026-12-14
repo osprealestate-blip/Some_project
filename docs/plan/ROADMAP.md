@@ -237,8 +237,8 @@ the files the brief names.
   building page title and description carry those words, add FAQ structured data built only from our own
   figures, and add a monthly "Dubai rents and prices by building" page generated from data (no opinions).
 
-#### E3. OSP agents as the first users (S, no code)
-- OSP's own agents send building links to clients instead of screenshots. Collect their questions every week:
+#### E3. Estate agents as the first users (S, no code)
+- The owner's own agents send building links to clients instead of screenshots. Collect their questions every week:
   that is the cheapest user research available.
 
 #### E4. Monthly fact posts (no code)
@@ -276,7 +276,7 @@ Pick any, one small PR each.
 2. PR 167 "Ask" chat: it uses prepared answers, but the agreed do-not list says no chatbot. Keep it closed, or
    allow it as a fixed-question helper?
 3. Privacy-friendly visit counting (A5): yes or no.
-4. Should building pages carry an "OSP Real Estate" credit or contact? (Leads were planned for later.)
+4. Should building pages carry a credit or contact for the site operator? (Leads were planned for later.)
 
 ## 6. Sources (web research, 5 Dec 2026)
 - DXBinteract vs Property Monitor vs REIDIN, 2026: https://realestateclubdubai.com/blog/investment/dxbinteract-property-monitor-reidin-dubai-data-platforms-compared-2026

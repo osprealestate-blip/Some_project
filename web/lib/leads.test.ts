@@ -46,3 +46,11 @@ describe("whatsapp", () => {
     expect(u.searchParams.get("text")).toContain("https://x.test/building/marina-gate-1");
   });
 });
+
+describe("lead consent wording", () => {
+  it("names no company, so leads belong to whoever operates the site", async () => {
+    const { readFileSync } = await import("node:fs");
+    const files = ["components/LeadForm.tsx", "app/check-my-property/page.tsx", "components/WhatsAppButton.tsx", "lib/i18nAr.ts"];
+    for (const f of files) expect(readFileSync(new URL(`../${f}`, import.meta.url), "utf8")).not.toMatch(/osp\s*real\s*estate/i);
+  });
+});

@@ -133,3 +133,19 @@ Untested here: do a `--dry-run` first.)
 These files were written without access to the server. First real run may need small fixes: the Docker build time/memory
 on 1 vCPU, the OSRM profile paths in `prepare-routing.sh` (`/opt/foot.lua`, `/opt/car.lua`), and `pg_restore` warnings about
 tables that exist only on one side.
+
+## "Check my property" requests and the WhatsApp button
+
+The consent line names no company ("the operator of this site"), so the requests belong to whoever runs the site.
+
+- **Stored in:** table `leads` of the `dpi` Postgres database in the `deploy/` stack (migration `0019_leads.sql`), one row per request:
+  what the person typed (building, optional first name, WhatsApp number or email, optional note) plus `created_at`, `consent_at`, `handled_at`.
+  No IP address, no user agent.
+- **Written by:** the web app through the insert-only login `dpi_leads` (`scripts/create-leads-role.sh`, password `LEADS_DB_PASSWORD`).
+  That login cannot read, change or delete anything. The read-only site login `dpi_web` cannot see the table.
+- **Read by the owner** on the server, from `deploy/`: `bash scripts/leads.sh` (last 50), `scripts/leads.sh 200`, `scripts/leads.sh done 12`
+  (mark handled). It connects as the database owner `dpi`. These rows are personal data: keep them out of chats, tickets and git.
+- **Form closed until set up:** without `LEADS_DB_PASSWORD` the form answers "not open yet".
+- **WhatsApp button:** shown on every building page (under the header and in the "Own or buying" box) only when `WHATSAPP_NUMBER` is set in
+  `deploy/.env` (digits with country code, e.g. `971501234567`). It is a build argument, so run `bash scripts/deploy.sh` after changing it.
+  It opens `wa.me` with the building name and page link prefilled; nothing is sent, stored or tracked by the site, and no account is needed.
