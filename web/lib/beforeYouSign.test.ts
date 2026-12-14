@@ -38,3 +38,18 @@ describe("beforeYouSign", () => {
     expect(beforeYouSign({ ...base, summaries: [row({ sale_median_size_12m: null }), row({ rooms: -1 })] }).netYield.net).toBeNull();
   });
 });
+
+describe("rent confidence", () => {
+  it("is Strong for 15+ tower rents, Limited for project rents even when many, and Low with too few", () => {
+    expect(beforeYouSign(base).rentConfidence.label).toBe("Strong");
+    const proj = beforeYouSign({ ...base, rentLevel: "project", summaries: [row({ rent_level: "project" }), row({ rooms: -1, rent_level: "project", rent_count_12m: 60 })] });
+    expect(proj.rentConfidence.label).toBe("Limited");
+    const few = beforeYouSign({ ...base, summaries: [row({ rent_count_12m: 1 }), row({ rooms: -1, rent_count_12m: 1 })] });
+    expect(few.rentConfidence.label).toBe("Low");
+  });
+  it("can differ from sales confidence, and each is labelled by its own count", () => {
+    const r = beforeYouSign({ ...base, sales12m: 40, summaries: [row({}), row({ rooms: -1, rent_count_12m: 8 })] });
+    expect(r.confidence.label).toBe("Strong");
+    expect(r.rentConfidence.label).toBe("Limited");
+  });
+});

@@ -6,6 +6,7 @@ import {
 } from "./queries";
 import { change, median } from "./stats";
 import { yieldCaution, psfCaution } from "./yieldCaution";
+import { buildingGrossYield } from "./grossYield";
 import { benchmarkAreaName } from "./communities";
 import { makeT, type Lang } from "./i18n";
 import { routingConfig } from "./routing";
@@ -52,8 +53,7 @@ export async function buildingCard(slug: string, lang: Lang = "en"): Promise<Car
     recentSales(b.id, 8), siblingBuildings(b), dataFreshness(),
   ]);
   const all = rows.find((r) => r.rooms === -1);
-  const yields = rows.filter((r) => r.rooms >= 0 && r.gross_yield != null).map((r) => r.gross_yield!);
-  const bYield = all?.rent_median_12m != null ? median(yields) : null;
+  const bYield = buildingGrossYield(rows);
   const cAll = comm.find((r) => r.rooms === -1);
   const verdict = buildingVerdict({
     psf: all?.sale_median_psf_12m ?? null, yield: bYield, sales: all?.sale_count_12m ?? 0,

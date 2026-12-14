@@ -4,6 +4,7 @@ import type { Currency } from "@/config/currency";
 import { DEFAULT_COST_CONFIG } from "@/config/costs";
 import type { BeforeYouSign as Block } from "@/lib/beforeYouSign";
 import { formatAedWithConverted, pct, roomsLabel } from "@/lib/format";
+import { YIELD_BEDROOM_NOTE } from "@/lib/grossYield";
 import { SOURCES } from "@/lib/sources";
 
 const NA = "Not available";
@@ -20,7 +21,7 @@ function Row({ label, children, na = false }: { label: string; children: React.R
 
 /** One block on every building page: service charge, rent, net yield, price check and how sure we are. Missing means "Not available". */
 export default function BeforeYouSign({ data, periodEnd, currency, slug }: { data: Block; periodEnd: string | null; currency: Currency; slug: string }) {
-  const { serviceCharge: sc, rents, netYield, verdict, confidence } = data;
+  const { serviceCharge: sc, rents, netYield, verdict, confidence, rentConfidence } = data;
   const money = (n: number) => formatAedWithConverted(n, currency);
   return (
     <section aria-labelledby="before-you-sign" className="mt-4 rounded-xl border border-[var(--accent)] bg-[var(--panel)] p-4">
@@ -59,7 +60,7 @@ export default function BeforeYouSign({ data, periodEnd, currency, slug }: { dat
             <>
               <span className="font-semibold tabular-nums">{pct(netYield.net)}</span>{netYield.gross != null && <span className="text-[var(--muted)]"> (gross {pct(netYield.gross)} before costs)</span>}
               <span className="block text-xs text-[var(--muted)]">
-                Rent less service charge{netYield.assumedServiceCharge ? " (assumed)" : ""}, upkeep (AED {DEFAULT_COST_CONFIG.maintenancePsf} per sq ft) and {DEFAULT_COST_CONFIG.vacancyPct}% empty time, over the typical price. Median across bedroom types. Before any mortgage.
+                Rent less service charge{netYield.assumedServiceCharge ? " (assumed)" : ""}, upkeep (AED {DEFAULT_COST_CONFIG.maintenancePsf} per sq ft) and {DEFAULT_COST_CONFIG.vacancyPct}% empty time, over the typical price. {YIELD_BEDROOM_NOTE}. Before any mortgage.
               </span>
             </>
           )}
@@ -68,9 +69,16 @@ export default function BeforeYouSign({ data, periodEnd, currency, slug }: { dat
           {verdict ? verdict.text : NA}
           <span className="block text-xs text-[var(--muted)]">Compared with this building's own recent sales. <Link className="link" href={`/tools/fair-price?building=${slug}`}>Check an asking price</Link>. Not a valuation.</span>
         </Row>
-        <Row label="Data confidence">
-          <span className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-2 w-2 rounded-full" style={{ background: TONE[confidence.level] }} /><strong className="font-semibold">{confidence.label}</strong></span>: {confidence.detail}.
-          <span className="block text-xs text-[var(--muted)]">Sales evidence. Rent evidence is described above.</span>
+        <Row label="How much data stands behind this">
+          <ul className="space-y-0.5">
+            {([["Sales (price check)", confidence], ["Rents (rent and yield)", rentConfidence]] as const).map(([what, c]) => (
+              <li key={what}>
+                <span className="text-[var(--muted)]">{what}:</span>{" "}
+                <span className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-2 w-2 rounded-full" style={{ background: TONE[c.level] }} /><strong className="font-semibold">{c.label}</strong></span>, {c.detail}.
+              </li>
+            ))}
+          </ul>
+          <span className="block text-xs text-[var(--muted)]">Strong, Limited and Low count records. They do not judge the building. The two lines can differ, because rents and sales are counted separately.</span>
         </Row>
       </dl>
       <SourceNote source={sc.filed ? `${SOURCES.dldSales}; ${SOURCES.dldRents}; ${SOURCES.dldServiceCharges}` : `${SOURCES.dldSales}; ${SOURCES.dldRents}`} date={periodEnd} estimate>

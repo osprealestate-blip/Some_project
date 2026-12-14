@@ -83,7 +83,7 @@ export default function Page() {
 
       <section aria-labelledby="confidence">
         <h2 id="confidence" className="text-base font-semibold">Data confidence</h2>
-        <p className="mt-2">Building and area pages show how many sales the headline figures rest on: <strong>Good</strong> for {GOOD_COMPS} or more sales in the last 12 months, <strong>Limited</strong> for {MIN_COMPS} to {GOOD_COMPS - 1}, <strong>Low</strong> for fewer. It is a count of sales, not a judgement of the building, and it uses the same thresholds as the fair-price checker.</p>
+        <p className="mt-2">Building and area pages show how many sales the headline figures rest on: <strong>Strong</strong> for {GOOD_COMPS} or more sales in the last 12 months, <strong>Limited</strong> for {MIN_COMPS} to {GOOD_COMPS - 1}, <strong>Low</strong> for fewer. It is a count of sales, not a judgement of the building, and it uses the same thresholds as the fair-price checker.</p>
       </section>
 
       <section>

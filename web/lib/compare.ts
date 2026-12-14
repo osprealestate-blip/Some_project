@@ -1,7 +1,8 @@
 /** Compare page logic: reading the ?ids= list and turning building figures into table rows.
  *  No winner is ever picked: rows show the figures side by side and nothing is ranked or highlighted. */
 import type { Building, RentLevel, Summary } from "./queries";
-import { change, median } from "./stats";
+import { change } from "./stats";
+import { buildingGrossYield } from "./grossYield";
 
 export const MAX_COMPARE = 4;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,119}$/;
@@ -26,8 +27,7 @@ export type CompareItem = { building: Building; summaries: Summary[] };
 
 /** Median of the per-bedroom gross yields, as the building page shows it. */
 export function midYield(summaries: Summary[]): number | null {
-  // True median (average of the two middle values), the same as the building page, map card and database.
-  return median(summaries.filter((s) => s.rooms >= 0 && s.gross_yield != null).map((s) => s.gross_yield!));
+  return buildingGrossYield(summaries);
 }
 
 export type CompareFigures = {

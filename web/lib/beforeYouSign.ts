@@ -34,7 +34,10 @@ export type BeforeYouSign = {
     reason: string | null;
   };
   verdict: Verdict | null;
+  /** How much the sales figures rest on (price, price check). */
   confidence: Confidence;
+  /** How much the rent and yield figures rest on. Same words and thresholds as sales, so the two lines read side by side. */
+  rentConfidence: Confidence;
 };
 
 export type BeforeYouSignInput = {
@@ -49,6 +52,20 @@ export type BeforeYouSignInput = {
   offPlan: boolean;
   sales12m: number | null | undefined;
 };
+
+/** Rent evidence in the same Strong / Limited / Low words as sales. Rents that are not this tower's own (project, estimated)
+ *  can never read "Strong", and a tier that allows no yield reads "Low" whatever the count. */
+export function rentConfidence(tier: RentTier, rentCount: number | null | undefined): Confidence {
+  const n = rentCount ?? 0;
+  if (!yieldAllowed(tier)) {
+    return { level: "low", label: "Low", detail: tier.id === "community" ? "only the area's rents exist, none for this building" : tier.id === "none" && tier.kind === "Not available" && n === 0 ? "no rent contracts for this building" : "too few rent contracts for a reliable median" };
+  }
+  const base = dataConfidence(n);
+  const detail = `${n} rent contracts in 12 months`;
+  if (tier.id === "tower") return { ...base, detail: base.level === "low" ? `${detail}, too few for a reliable median` : detail };
+  const capped = base.level === "good" ? "limited" : base.level;
+  return { level: capped, label: capped === "limited" ? "Limited" : base.label, detail: `${detail}; ${tier.id === "project" ? "for the whole project, not this tower alone" : "some placed by unit size"}` };
+}
 
 export function beforeYouSign(i: BeforeYouSignInput): BeforeYouSign {
   const tier = rentTier({ rentLevel: i.rentLevel, rentCount: i.summaries.find((s) => s.rooms === -1)?.rent_count_12m, communityRent: i.communityRent, offPlan: i.offPlan });
@@ -80,5 +97,6 @@ export function beforeYouSign(i: BeforeYouSignInput): BeforeYouSign {
     netYield: { net, gross: net != null ? i.grossYield : null, assumedServiceCharge: sc.kind !== "building", reason },
     verdict: i.verdict,
     confidence: dataConfidence(i.sales12m),
+    rentConfidence: rentConfidence(tier, i.summaries.find((s) => s.rooms === -1)?.rent_count_12m),
   };
 }

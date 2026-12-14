@@ -50,6 +50,7 @@ import {
 } from "@/lib/queries";
 import { buildingVerdict } from "@/lib/verdict";
 import { yieldCaution, psfCaution } from "@/lib/yieldCaution";
+import { buildingGrossYield, YIELD_BEDROOM_NOTE } from "@/lib/grossYield";
 import { benchmarkAreaName } from "@/lib/communities";
 import { SOURCES } from "@/lib/sources";
 import { change, median } from "@/lib/stats";
@@ -101,12 +102,11 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
   const offPlan = noRent && unfinished;
   const offPlanRents = offPlan ? await offPlanRentEstimate(b) : [];
   const yoy = change(all?.sale_median_psf_12m, all?.sale_median_psf_prev_12m);
-  const yields = summaries.filter((s) => s.rooms >= 0 && s.gross_yield != null).map((s) => s.gross_yield!);
-  // The same median the map and the card use (average of the two middle values), so one building shows one yield everywhere.
-  const midYield = median(yields);
+  // One shared computation (lib/grossYield.ts) for the page, the map card, Compare and Before you sign.
+  const midYield = buildingGrossYield(summaries);
   const rentLevel = all?.rent_level ?? series.rentLevel;
   const periodEnd = all?.period_end ?? null;
-  const glanceYield = all?.rent_median_12m != null ? median(yields) : null;
+  const glanceYield = midYield;
   const communityAll = communityRows.find((r) => r.rooms === -1);
   const yieldNote = offPlan ? null : yieldCaution({ yield: glanceYield, sales: all?.sale_count_12m ?? 0, rents: all?.rent_count_12m ?? 0 });
   const verdict = buildingVerdict({
@@ -201,7 +201,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
         <Stat term="price-per-sq-ft" label="Median price per sq ft" value={formatPsf(all?.sale_median_psf_12m, currency)} meaning="Price for each square foot, so flats of different sizes can be compared." />
         <Stat label="Change on a year earlier" value={pct(yoy, 1, true)} note="Median per sq ft" meaning="Compares the last 12 months with the 12 before. It also reflects which flats happened to sell, not only prices." />
         {!offPlan && <Stat label={rentLevel === "project" ? "Project median annual rent" : rentLevel === "estimated" ? "Median annual rent (estimated)" : "Median annual rent"} value={formatShortPrice(all?.rent_median_12m, currency)} note={rentLevel === "project" ? (unfinished ? "Off-plan: this is the whole project's rent, not this tower's" : "Whole project (rents are filed per project, not per tower)") : rentLevel === "estimated" ? `Estimated: ${count(all?.rent_count_12m ?? 0)} contracts, some placed by unit size` : `${count(all?.rent_count_12m ?? 0)} contracts`} meaning="Typical yearly rent on contracts registered in the last 12 months." />}
-        {!offPlan && <Stat term="gross-yield" label="Gross yield (estimate)" value={pct(midYield)} note="Median across bedroom types" meaning="Yearly rent as a share of the price, before service charges and other costs. Not a promised return." />}
+        {!offPlan && <Stat term="gross-yield" label="Gross yield (estimate)" value={pct(midYield)} note={YIELD_BEDROOM_NOTE} meaning="Yearly rent as a share of the price, before service charges and other costs. Not a promised return." />}
       </section>
       {yieldNote && <p role="note" className="mt-2 rounded-md border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-sm">{t(yieldNote)}</p>}
       {psfCaution(all?.sale_median_psf_12m) && <p role="note" className="mt-2 rounded-md border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-sm">{t(psfCaution(all?.sale_median_psf_12m)!)}</p>}
