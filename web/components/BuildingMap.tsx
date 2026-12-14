@@ -62,7 +62,7 @@ type Props = {
 
 type Props3 = MapBuildingProps & { lng: number; lat: number; height: number };
 type Feature = { type: "Feature"; geometry: GeoJSON.Geometry; properties: Props3 };
-type Collection = { type: "FeatureCollection"; features: Feature[]; meta?: { periodEnd?: string | null } };
+type Collection = { type: "FeatureCollection"; features: Feature[]; meta?: { periodEnd?: string | null; listed?: number | null } };
 
 const STORE = { settings: "dpi.map.settings", theme: "dpi.map.theme", overlays: "dpi.map.overlays" };
 const CAMERA_KEY = "dpi.map.camera"; // this tab only: where the map was, so Back to map returns there
@@ -1545,6 +1545,7 @@ export default function BuildingMap({
           legend={legend}
           hidden={hidden}
           periodEnd={raw?.meta?.periodEnd ?? null}
+          listed={raw?.meta?.listed ?? null}
           onSettings={changeSettings}
           onTheme={changeTheme}
           overlays={overlays}
