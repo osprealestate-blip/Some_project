@@ -3,6 +3,7 @@
 import { Pool } from "pg";
 import { poolConfig } from "@/lib/dbConfig";
 import { makeQueryCache } from "@/lib/queryCache";
+import { tidyName } from "@/lib/tidyName";
 
 declare global {
   var __dpiPool: Pool | undefined;
@@ -27,7 +28,18 @@ const cache = makeQueryCache(Number.isFinite(cacheSeconds) ? cacheSeconds * 1000
 
 export async function query<T>(sql: string, params: unknown[] = []): Promise<T[]> {
   const rows = await cache.get(`${sql}\u0000${JSON.stringify(params)}`, async () => (await pool().query(sql, params)).rows as T[]);
-  return rows.slice();
+  return rows.map(tidyBuildingName);
+}
+
+/** A building's stored name can be a URL slug ("springs-phase-2"), shouted, or title-cased initials ("Tfg", "Wharf Ii").
+ *  It is tidied here, once, for every page, search and map list. The stored name and the page URL are not changed. */
+function tidyBuildingName<T>(row: T): T {
+  const r = row as Record<string, unknown>;
+  if (!r || typeof r !== "object") return row;
+  let out: Record<string, unknown> | null = null;
+  if (typeof r.name_en === "string") { const n = tidyName(r.name_en); if (n !== r.name_en) out = { ...r, name_en: n }; }
+  if (r.kind === "building" && typeof r.name === "string") { const n = tidyName(r.name); if (n !== r.name) out = { ...(out ?? r), name: n }; }
+  return (out ?? row) as T;
 }
 
 export async function one<T>(sql: string, params: unknown[] = []): Promise<T | null> {

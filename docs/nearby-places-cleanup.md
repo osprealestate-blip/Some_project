@@ -36,3 +36,9 @@ group by 1 having count(geom) < 2 order by 2 desc;` lists other masters that are
 - Which Sheryan categories are really care (check the dry-run count of dropped health rows before `--apply`).
 - "Vi" and "Xi" are not turned into roman numerals (ambiguous with real words).
 - The counts of rows removed or renamed need the live database; the dry runs print them.
+
+## Display-time tidy (14 Dec 2026)
+The 12 Dec rules fixed stored names only after `dpi tidy-names --apply` is run on the VPS. Building names are now also tidied when
+read (`web/lib/db.ts`, map list in `queries.ts`), so "springs-phase-2", "Wharf Ii" and "Tfg" show as "Springs Phase 2", "Wharf II" and "TFG"
+on every page, search and map list even before that run. The web rule now has the same no-vowel initials rule as the pipeline.
+Stored names and URLs are unchanged. Community names are not tidied this way (a real name such as "DIFC" must stay as it is).

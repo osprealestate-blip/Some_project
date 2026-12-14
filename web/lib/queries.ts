@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import type { BuildingServiceCharge, CommunityServiceCharge } from "./serviceCharge";
 import type { SchoolRatingRow } from "@/lib/schoolSummary";
 import { one, query } from "./db";
+import { tidyName } from "./tidyName";
 import type { Comparables } from "./fairPrice";
 import type { FacilityId, NearestFacility } from "./facilities";
 import type { NearbyPlace } from "./lifeScore";
@@ -488,7 +489,7 @@ export type MapFeature = {
  *  tower wraps the grey basemap one instead of flickering against it), or a small octagon round an approximate
  *  position. Positions themselves are untouched here: they come from `dpi place-buildings`. */
 export async function mapBuildings(): Promise<MapFeature[]> {
-  return query<MapFeature>(
+  const rows = await query<MapFeature>(
     `select b.slug, b.name_en as name, coalesce(c.name_common, c.name_official) as community,
             ST_X(ST_PointOnSurface(b.geom)) as lng, ST_Y(ST_PointOnSurface(b.geom)) as lat,
             -- A building with only a point position is drawn as a 32 m square block (not a round column, which read as a
@@ -510,6 +511,7 @@ export async function mapBuildings(): Promise<MapFeature[]> {
       where b.geom is not null and b.match_confidence >= $1`,
     [MIN_CONFIDENCE],
   );
+  return rows.map((r) => ({ ...r, name: tidyName(r.name) })); // same tidy as every other building name (see db.ts)
 }
 
 // ---------- tools ----------
