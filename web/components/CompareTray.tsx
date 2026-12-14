@@ -6,7 +6,7 @@ import type { Currency } from "@/config/currency";
 import type { CardData } from "@/lib/cardData";
 import { useLang, useT } from "./LangProvider";
 import { fetchCard } from "@/lib/cardClient";
-import { km } from "@/lib/facilities";
+import { facilityLabel, km } from "@/lib/facilities";
 import { count, day, formatPsf, formatShortPrice, pct } from "@/lib/format";
 import { DISCLAIMER } from "@/lib/sources";
 import { compareDifferences } from "@/lib/compareSummary";
@@ -50,7 +50,7 @@ export default function CompareTray({ slugs, names, currency, onRemove, onClear,
     ["Sales, 12 months", (d) => count(d.summary.sales)],
     ["Data confidence", (d) => dataConfidence(d.summary.sales, t).label],
     ["Nearest metro", (d) => { const f = d.facilities.find((x) => x.id === "metro"); return f ? km(f.distanceM, t("km")) : "–"; }],
-    ["Nearest hospital", (d) => { const f = d.facilities.find((x) => x.id === "hospital"); return f ? km(f.distanceM, t("km")) : "–"; }],
+    ["Nearest hospital or medical centre", (d) => { const f = d.facilities.find((x) => x.id === "hospital"); return f ? `${km(f.distanceM, t("km"))}${facilityLabel("hospital", f.name) === "Hospital" ? "" : ` (${t(facilityLabel("hospital", f.name)).toLowerCase()})`}` : "–"; }],
     ["Nearest school", (d) => { const f = d.facilities.find((x) => x.id === "school"); return f ? `${f.approx ? "≈ " : ""}${km(f.distanceM, t("km"))}` : "–"; }],
   ];
   const diffs = compareDifferences(slugs.filter((s) => cards[s]).map((s) => ({ name: names[s] ?? s, psf: cards[s].summary.psf, yield: cards[s].summary.yield, sales: cards[s].summary.sales, change: cards[s].summary.change })), t);

@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from dpi.load.poi_rules import HEALTH_WORDS, display_name, keep
+from dpi.load.poi_rules import BAD_SOURCE_IDS, HEALTH_WORDS, display_name, keep, osm_tags_not_uae
 from dpi.matching.osm import OVERPASS_URL, USER_AGENT
 
 DUBAI_BBOX = (24.75, 54.85, 25.40, 55.65)  # south, west, north, east
@@ -220,6 +220,8 @@ def read_osm(overpass_json: dict) -> list[Poi]:
         if not rule:
             continue
         cat, sub = rule
+        if osm_tags_not_uae(tags) or f"{el.get('type')}/{el.get('id')}" in BAD_SOURCE_IDS:
+            continue  # tagged as another country, or a known wrong object (a Dutch daycare placed in JVC)
         if sub == "metro" and not (tags.get("station") == "subway" or "metro" in (tags.get("name:en") or tags.get("name") or "").lower()
                                    or tags.get("network", "").lower().startswith("dubai metro")):
             continue  # skip non-metro railway stations

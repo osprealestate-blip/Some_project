@@ -19,8 +19,31 @@ GENERIC_NAMES = {
     "mall", "shopping mall", "supermarket", "gym", "cafe", "restaurant", "beach", "mosque", "unnamed", "unknown", "n/a",
 }
 NOT_A_SCHOOL = re.compile(r"\b(icademy)\b", re.I)
-NOT_A_HEALTH_PLACE = re.compile(
-    r"\b(jewel\w*|gold|diamonds?|telehealth|tele-health|telemedicine|tele-medicine|virtual|online|e-clinic)\b", re.I)
+# Never a place of care, whatever else the name says: online services.
+NOT_A_HEALTH_PLACE = re.compile(r"\b(telehealth|tele-health|telemedicine|tele-medicine|virtual|online|e-clinic)\b", re.I)
+# Shop words ("Gold", "Diamond", "Jewellery") rule a row out only when the name has no word that says it is a place of care:
+# "Gold Trust Medical Centre" and "Black Diamond Dental Clinic" are real clinics, "Gold Souk Jewellery" is not.
+SHOP_WORDS = re.compile(r"\b(jewel\w*|gold|diamonds?)\b", re.I)
+CARE_WORDS = re.compile(r"\b(clinics?|medical|dental|dentist|hospital|polyclinic|diagnostic\w*|laborator\w*|pharmacy|physio\w*|health ?care)\b", re.I)
+# A place that is plainly not in the UAE although its coordinates are: wrong data in the source (an OpenStreetMap node
+# with a Dutch daycare copied onto a Dubai position). Foreign-language words for a school or daycare.
+NOT_IN_UAE = re.compile(r"\b(kinderopvang|kinderdagverblijf|peuterspeelzaal|basisschool|buitenschoolse opvang|kindertagesst\w+|"
+                        r"garderie|ecole maternelle|escuela infantil)\b", re.I)
+# Source objects known to be wrong (OSM node 5505788221: a Dutch daycare with a Dutch postcode, placed in JVC).
+BAD_SOURCE_IDS = {"node/5505788221"}
+_DUTCH_POSTCODE = re.compile(r"^\d{4}\s?[A-Z]{2}$")
+
+
+def is_not_a_health_place(name: str) -> bool:
+    return bool(NOT_A_HEALTH_PLACE.search(name) or (SHOP_WORDS.search(name) and not CARE_WORDS.search(name)))
+
+
+def osm_tags_not_uae(tags: dict) -> bool:
+    """True when the OSM tags themselves say the object is outside the UAE (country other than AE, or a Dutch-style postcode)."""
+    country = (tags.get("addr:country") or "").strip().upper()
+    return bool((country and country != "AE") or _DUTCH_POSTCODE.match((tags.get("addr:postcode") or "").strip().upper()))
+
+
 # A health row from the DHA file counts only when its category or name says it is a place of care.
 HEALTH_WORDS = re.compile(
     r"hospital|clinic|medical|dental|dentist|polyclinic|diagnostic|laborator|\blab\b|health|physio|dermat|ortho|"
@@ -39,6 +62,17 @@ def norm(name: str) -> str:
     return n[4:] if n.startswith("the ") else n
 
 
+# Words that do not tell two schools apart ("Victory Heights Primary School" is "Victory Heights School - Dubai").
+_FILLER = {"school", "schools", "primary", "secondary", "nursery", "the", "international", "llc", "l", "c", "fz", "fze", "branch"}
+
+
+def core_key(name: str) -> str:
+    words = norm(name).split()
+    if len(words) > 1 and words[-1] == "dubai":  # "Victory Heights School - Dubai"
+        words = words[:-1]
+    return " ".join(w for w in words if w not in _FILLER)
+
+
 def is_generic(name: str) -> bool:
     return not (name or "").strip() or " ".join(name.lower().split()) in GENERIC_NAMES
 
@@ -49,7 +83,9 @@ def reject_reason(category: str, name: str) -> str | None:
         return "generic or empty name"
     if category == "school" and NOT_A_SCHOOL.search(name):
         return "not a school"
-    if category == "health" and NOT_A_HEALTH_PLACE.search(name):
+    if NOT_IN_UAE.search(name):
+        return "not a place in the UAE"
+    if category == "health" and is_not_a_health_place(name):
         return "not a place of care"
     return None
 
@@ -110,6 +146,8 @@ def plan(rows: list[Row]) -> Plan:
     live: list[Row] = []
     for r in rows:
         why = reject_reason(r.category, r.name)
+        if not why and r.attributes.get("osm_id") in BAD_SOURCE_IDS:
+            why = "known wrong source object"
         if why:
             p.off[r.id] = why
         else:
@@ -117,7 +155,7 @@ def plan(rows: list[Row]) -> Plan:
     groups: dict[tuple, list[Row]] = defaultdict(list)
     for r in live:
         kind = "school" if r.category == "school" else (r.sub or "")
-        groups[(r.category, kind, norm(r.name))].append(r)
+        groups[(r.category, kind, core_key(r.name) or norm(r.name))].append(r)
     for (_, kind, _n), g in groups.items():
         if len(g) < 2:
             continue

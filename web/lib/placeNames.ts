@@ -12,10 +12,25 @@ export const GENERIC_PLACE_NAMES: readonly string[] = [
 /** Names that are not a school although the source files them as one (a coding or tuition centre, for example). */
 const NOT_A_SCHOOL = /\b(icademy)\b/i;
 
-/** Health rows that are not a place you can visit: shops and online services. */
-const NOT_HEALTH_WORDS = ["jewel\\w*", "gold", "diamonds?", "telehealth", "tele-health", "telemedicine", "tele-medicine", "virtual", "online", "e-clinic"];
+/** Health rows that are never a place you can visit: online services. */
+const NOT_HEALTH_WORDS = ["telehealth", "tele-health", "telemedicine", "tele-medicine", "virtual", "online", "e-clinic"];
 export const NOT_A_HEALTH_PLACE_PATTERN = `\\m(${NOT_HEALTH_WORDS.join("|")})\\M`; // Postgres word boundaries
 const NOT_A_HEALTH_PLACE = new RegExp(`\\b(${NOT_HEALTH_WORDS.join("|")})\\b`, "i");
+
+/** Shop words rule a health row out only when the name has no word that says it is a place of care:
+ *  "Gold Trust Medical Centre" and "Black Diamond Dental Clinic" are real clinics; "Gold Souk Jewellery" is not. */
+const SHOP_WORDS = ["jewel\\w*", "gold", "diamonds?"];
+const CARE_WORDS = ["clinics?", "medical", "dental", "dentist", "hospital", "polyclinic", "diagnostic\\w*", "laborator\\w*", "pharmacy", "physio\\w*", "health ?care"];
+const SHOP_PATTERN = `\\m(${SHOP_WORDS.join("|")})\\M`;
+const CARE_PATTERN = `\\m(${CARE_WORDS.join("|")})\\M`;
+const NOT_A_HEALTH_SHOP = new RegExp(`\\b(${SHOP_WORDS.join("|")})\\b`, "i");
+const A_PLACE_OF_CARE = new RegExp(`\\b(${CARE_WORDS.join("|")})\\b`, "i");
+
+/** A place that is plainly not in the UAE although its position is (wrong source data: a Dutch daycare copied onto a
+ *  Dubai position in OpenStreetMap). Foreign-language words for a school or daycare. */
+const NOT_IN_UAE_WORDS = ["kinderopvang", "kinderdagverblijf", "peuterspeelzaal", "basisschool", "buitenschoolse opvang", "kindertagesst\\w+", "garderie", "ecole maternelle", "escuela infantil"];
+const NOT_IN_UAE_PATTERN = `\\m(${NOT_IN_UAE_WORDS.join("|")})\\M`;
+const NOT_IN_UAE = new RegExp(`\\b(${NOT_IN_UAE_WORDS.join("|")})\\b`, "i");
 
 export function isGenericPlaceName(name: string): boolean {
   return GENERIC_PLACE_NAMES.includes(name.trim().toLowerCase().replace(/\s+/g, " "));
@@ -26,7 +41,8 @@ export function isUsablePlace(p: { category: string; name: string }): boolean {
   const name = (p.name ?? "").trim();
   if (!name || isGenericPlaceName(name)) return false;
   if (p.category === "school" && NOT_A_SCHOOL.test(name)) return false;
-  if (p.category === "health" && NOT_A_HEALTH_PLACE.test(name)) return false;
+  if (NOT_IN_UAE.test(name)) return false;
+  if (p.category === "health" && (NOT_A_HEALTH_PLACE.test(name) || (NOT_A_HEALTH_SHOP.test(name) && !A_PLACE_OF_CARE.test(name)))) return false;
   return true;
 }
 
@@ -39,5 +55,7 @@ export function usablePoiSql(alias: string, generic: number, health: number, sch
   const a = alias;
   return `(btrim(${a}.name) <> '' and lower(btrim(${a}.name)) <> all($${generic}::text[])
     and not (${a}.category = 'health' and ${a}.name ~* $${health})
+    and not (${a}.category = 'health' and ${a}.name ~* '${SHOP_PATTERN}' and not ${a}.name ~* '${CARE_PATTERN}')
+    and not ${a}.name ~* '${NOT_IN_UAE_PATTERN}'
     and not (${a}.category = 'school' and ${a}.name ~* $${school}))`;
 }

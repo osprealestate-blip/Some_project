@@ -2,7 +2,7 @@
 import { useT } from "./LangProvider";
 import type { RouteMap } from "@/lib/routeLines";
 import { minutesLabel, type RouteMode } from "@/lib/routing";
-import { FACILITIES, ICON_PATHS, km, type FacilityId, type NearestFacility } from "@/lib/facilities";
+import { FACILITIES, ICON_PATHS, facilityLabel, km, type FacilityId, type NearestFacility } from "@/lib/facilities";
 
 /** Small line icons, one per facility kind. Colour always comes with an icon and a label, never colour alone. */
 export function FacilityIcon({ id, className = "h-4 w-4" }: { id: FacilityId; className?: string }) {
@@ -32,7 +32,7 @@ export default function FacilityChips({ facilities, showNames = false, className
               <FacilityIcon id={f.id} />
             </span>
             <span className={`min-w-0 text-start leading-tight ${off ? "opacity-50" : ""}`}>
-              <span className="block text-[11px] text-[var(--muted)]">{t(f.label)}</span>
+              <span className="block text-[11px] text-[var(--muted)]">{t(facilityLabel(f.id, hit?.name))}</span>
               <span className="block truncate text-[13px] font-semibold tabular-nums text-[var(--fg)]">
                 {hit ? `${hit.approx ? "≈ " : ""}${km(hit.distanceM, t("km"))}` : "–"}
               </span>
