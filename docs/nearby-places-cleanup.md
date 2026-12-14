@@ -10,26 +10,24 @@ Rules, not one-off hacks. Same rules in `pipeline/src/dpi/load/poi_rules.py` and
 | Victory Heights twice, Dubai Mall twice | Same name and kind (school, hospital, mall, park, beach, metro, tram) within 2-2.5 km is one place; the exact position wins over KHDA's rounded one and lends it its rating. The page also shows such a place once, nearest. |
 | JVC nearest school looks wrong | "Nearest school" on the building page prefers an exactly placed school; a KHDA school with a position rounded to about 1 km is used only when no exact one exists, and is labelled "position approximate". |
 | "Tfg", "Wharf Ii", "springs-phase-2" | `tidy_name`: all-caps acronyms without vowels (TFG), roman numerals (II), slug-style names and shouted names are fixed. Applied when matching, in villa-cluster import, and on stored names by `dpi tidy-names`. URLs (slugs) never change. |
-| "JOHANNESBURG" area on the communities map | Not in `dubai_communities.geojson`. It comes from `buildings.master_community`, drawn by `/api/master-areas`. The map now draws an area only with 2+ placed buildings and tidies shouted names. See the query below to find the source. |
+| "JOHANNESBURG" on the map | Not our data and not `buildings.master_community`. It is a name label of an islet of The World islands in the OpenFreeMap basemap (OpenStreetMap `place=island`). The map now hides basemap island names inside The World's box (`web/lib/hideIslandLabels.ts`); Palm Jumeirah and other island labels stay. (An earlier version of this page blamed `master_community`; the `/api/master-areas` tidy for that is still useful but was not the cause.) |
+| Real clinics removed ("Gold Trust Medical Center", "Black Diamond Dental Clinic") | The shop words gold, diamond and jewellery drop a health row only when the name has no care word (clinic, medical, dental, hospital, pharmacy, diagnostic, laboratory, physio, healthcare). Telehealth, virtual and online names are always dropped. |
+| "Kinderopvang smallsteps leidsche rijn" 2 km from Binghatti Venus | Cause: OpenStreetMap node 5505788221 (amenity=school) sits in JVC but carries a Dutch name and Dutch postcode (3452 CZ), wrong source data. Fixed three ways: the OSM reader skips objects tagged with another country or a Dutch-style postcode and that node id; `clean-pois` switches off the node and foreign-language daycare words; the website filters the same words. |
+| Victory Heights school twice | Two sources spell the name differently ("Primary", "- Dubai"), so the exact-name rule missed it. Schools, hospitals, malls and parks are now compared by a core name without filler words (school, primary, secondary, nursery, the, international, trailing Dubai). |
+| "Hospital" that is a medical centre | The nearest-hospital chip, map pin and Compare row are labelled from the name: Hospital, Clinic or Medical centre. |
+| Net yield 4.8% vs 5.1% | Not an error: the building block shows the median across bedroom types, the calculator shows the bedroom type picked (the busiest, e.g. 3 beds). The calculator now names the bedroom type and says so. |
+| `tidy-names` made names worse ("L.L.C", "NAVITAS (E)", "DAMAC") | Known acronyms (DAMAC, DIFC, JVC, LLC ...), words with a full stop, one-letter words and words with digits keep capitals when a shouted name is tidied. Originals are saved to `name_tidy_log` (migration 0020) on `--apply`; `dpi tidy-names --undo` (dry run) and `--undo --apply` put them back. |
 
 ## Run on the VPS (after deploy), in this order
 ```
 dpi clean-pois            # dry run: prints counts per reason
 dpi clean-pois --apply    # sets active = false (never deletes) and tidies names; repeat-safe
 dpi tidy-names            # dry run
-dpi tidy-names --apply
+dpi tidy-names --apply    # saves each original name first
+dpi tidy-names --undo     # dry run of the undo; add --apply to put the originals back
 ```
 A fresh `dpi load-pois` already applies the rules while reading; run `dpi clean-pois --apply` after it to remove duplicates across sources.
 The website filters generic/mislabelled rows itself, so the listing is already clean once deployed, before any of the above.
-
-## Find where "Johannesburg" comes from
-```sql
-select slug, name_en, master_community, master_community_source, community_id, geom is not null as placed
-  from buildings where master_community ilike '%johannesburg%';
-```
-If it is one or two towers with a wrong master (a typo in a Green List or lookup sheet, or an official-area fallback), fix the source
-row, then re-run `dpi group-complexes --apply`. Also worth a look: `select master_community, count(*), count(geom) from buildings
-group by 1 having count(geom) < 2 order by 2 desc;` lists other masters that are not really areas.
 
 ## Needs a manual decision
 - Whether unnamed beaches should come back as "Beach" (now skipped, like parks).

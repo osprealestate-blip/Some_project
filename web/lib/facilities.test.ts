@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { km } from "./facilities";
+import { facilityLabel, km } from "./facilities";
 
 describe("km", () => {
   it("formats metres as km", () => {
@@ -20,5 +20,14 @@ describe("nearbyLines", () => {
     expect(fc.features).toHaveLength(1);
     expect(fc.features[0].properties?.colour).toBe("#22d3ee");
     expect((fc.features[0].geometry as GeoJSON.LineString).coordinates).toEqual([[55.14, 25.08], [55.15, 25.09]]);
+  });
+});
+
+describe("facilityLabel", () => {
+  it("labels the nearest 'hospital' by what its name says", () => {
+    expect(facilityLabel("hospital", "Medcare Hospital")).toBe("Hospital");
+    expect(facilityLabel("hospital", "Marina Medical Centre")).toBe("Medical centre");
+    expect(facilityLabel("hospital", "Aster Clinic")).toBe("Clinic");
+    expect(facilityLabel("metro", "Marina Medical Centre")).toBe("Metro");
   });
 });

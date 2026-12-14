@@ -10,6 +10,16 @@ export const FACILITIES: { id: FacilityId; label: string; colour: string }[] = [
   { id: "park", label: "Park", colour: "#4ade80" },
 ];
 
+/** The label for what a nearest "hospital" really is. The source files many medical centres and clinics as hospitals, so the
+ *  name decides: a name with "hospital" is a Hospital; a clinic or medical centre is labelled as that, not as a hospital. */
+export function facilityLabel(id: FacilityId, name: string | null | undefined): string {
+  const base = FACILITIES.find((f) => f.id === id)!.label;
+  if (id !== "hospital" || !name || /\bhospital\b|مستشفى/i.test(name)) return base;
+  if (/\b(clinic|polyclinic)s?\b/i.test(name)) return "Clinic";
+  if (/\b(medical|health|healthcare|dental|specialty|speciality|centre|center)\b/i.test(name)) return "Medical centre";
+  return base;
+}
+
 export type NearestFacility = { id: FacilityId; name: string; distanceM: number; lng: number; lat: number; approx: boolean };
 
 /** "0.8 km" always in km with one decimal under 10 km, so figures line up and read as straight-line distance. */

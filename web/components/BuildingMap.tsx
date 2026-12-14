@@ -26,7 +26,8 @@ const ForYouPanel = dynamic(() => import("./ForYouPanel"));
 const CompareTray = dynamic(() => import("./CompareTray"));
 const BuildingCard = dynamic(() => import("./BuildingCard"));
 const CommunityCard = dynamic(() => import("./CommunityCard"));
-import { FACILITIES, iconSvg, km, type FacilityId, type NearestFacility } from "@/lib/facilities";
+import { islandLabelFilters } from "@/lib/hideIslandLabels";
+import { FACILITIES, facilityLabel, iconSvg, km, type FacilityId, type NearestFacility } from "@/lib/facilities";
 import { useLang, useT } from "./LangProvider";
 import type { T } from "@/lib/i18n";
 import { tLegend } from "@/lib/i18n";
@@ -956,6 +957,10 @@ export default function BuildingMap({
         },
       });
       tileSourceRef.current = tileSource;
+      // The basemap labels each islet of The World with a city or country name ("Johannesburg"); hide those labels.
+      for (const { id, filter } of islandLabelFilters(map.getStyle().layers as Parameters<typeof islandLabelFilters>[0])) {
+        try { map.setFilter(id, filter as never); } catch { /* a style without this layer */ }
+      }
       // Metro and highway overlays (off until switched on in the map settings), drawn under the buildings.
       if (tileSource) addTransitLayers(map, tileSource, "base-3d", live.current.overlays);
       // The building under the pointer, when it is one of ours-without-figures: drawn again, taller, in a highlight colour.
@@ -1436,7 +1441,7 @@ export default function BuildingMap({
         const r = routes[f.id];
         const tt = tRef.current;
         const kmu = (m: number) => km(m, tt("km"));
-        const kindLabel = tt(kind.label);
+        const kindLabel = tt(facilityLabel(f.id, f.name));
         const timing = r ? tt(routeMode === "walk" ? "{time}, {d} by foot" : "{time}, {d} by road", { time: minutesLabel(r.minutes, routeMode, tt), d: kmu(r.distanceM) }) : null;
         const straight = tt("{d} straight-line", { d: `${f.approx ? "≈ " : ""}${kmu(f.distanceM)}` });
         pin.setAttribute("aria-label", `${kindLabel}: ${f.name}, ${timing ? `${timing}; ` : ""}${straight}${f.approx ? `, ${tt("approximate position")}` : ""}`);
