@@ -55,7 +55,8 @@ describe("figuresFor", () => {
 });
 
 describe("helpers", () => {
-  it("midYield is the true median: two bedroom types 6.2% and 6.8% give 6.5%", () => expect(midYield([sum({ rooms: 2, gross_yield: 0.062 }), sum({ rooms: 3, gross_yield: 0.068 })])).toBeCloseTo(0.065, 5));
+  it("midYield is the true median: two bedroom types 6.2% and 6.8% give 6.5%", () => expect(midYield([sum({ rooms: -1, rent_median_12m: 90000 }), sum({ rooms: 2, gross_yield: 0.062 }), sum({ rooms: 3, gross_yield: 0.068 })])).toBeCloseTo(0.065, 5));
+  it("midYield is null without a building-level rent, like the building page", () => expect(midYield([sum({ rooms: -1, rent_median_12m: null }), sum({ rooms: 2, gross_yield: 0.062 })])).toBeNull());
   it("midYield is null with no yields", () => expect(midYield([sum({})])).toBeNull());
   it("rentBasis names where the rent comes from", () => {
     expect(rentBasis({ rent: null, rentLevel: null })).toBe("No rent contracts");
