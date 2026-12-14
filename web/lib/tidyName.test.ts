@@ -6,6 +6,10 @@ describe("tidyName", () => {
     expect(tidyName("JOHANNESBURG")).toBe("Johannesburg");
     expect(tidyName("springs-phase-2")).toBe("Springs Phase 2");
     expect(tidyName("Wharf Ii")).toBe("Wharf II");
+    expect(tidyName("Tfg")).toBe("TFG");
+    expect(tidyName("Tfg One")).toBe("TFG One");
+    expect(tidyName("Sky Gardens")).toBe("Sky Gardens");
+    expect(tidyName("St Regis")).toBe("St Regis");
     expect(tidyName("DAMAC Hills")).toBe("DAMAC Hills");
     expect(tidyName("Dubai Marina")).toBe("Dubai Marina");
   });
