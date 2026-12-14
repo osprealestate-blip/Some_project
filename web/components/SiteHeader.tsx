@@ -7,6 +7,7 @@ import { getServerCurrency } from "@/lib/currency";
 import { getT } from "@/lib/lang";
 import { LangSwitch } from "./LangProvider";
 import { MAIN_NAV } from "@/lib/nav";
+import { CURRENCY_SWITCH_ENABLED } from "@/config/currency";
 
 export default async function SiteHeader() {
   const currency = await getServerCurrency();
@@ -23,14 +24,14 @@ export default async function SiteHeader() {
           <NavLinks items={MAIN_NAV} className="flex items-center gap-5 text-sm" linkClassName="whitespace-nowrap py-2" />
         </nav>
         <div className="ms-auto hidden items-center gap-2 md:flex">
-          <CurrencySwitcher initialCurrency={currency} />
+          {CURRENCY_SWITCH_ENABLED && <CurrencySwitcher initialCurrency={currency} />}
           <LangSwitch />
           <div className="w-56 lg:w-72"><SearchBox placeholder={t("Search a building or area")} /></div>
         </div>
         <div className="ms-auto md:hidden">
           <MobileNav>
             <SearchBox placeholder={t("Search a building or area")} />
-            <div className="flex items-center gap-2 text-sm text-[var(--muted)]"><span>{t("Currency")}</span><CurrencySwitcher initialCurrency={currency} /><LangSwitch /></div>
+            <div className="flex items-center gap-2 text-sm text-[var(--muted)]">{CURRENCY_SWITCH_ENABLED && <><span>{t("Currency")}</span><CurrencySwitcher initialCurrency={currency} /></>}<LangSwitch /></div>
           </MobileNav>
         </div>
       </div>

@@ -21,6 +21,14 @@ export const CURRENCIES: readonly Currency[] = ["AED", "USD", "EUR", "GBP", "INR
 
 export const CURRENCY_COOKIE_NAME = "currency";
 
+/**
+ * Off on purpose. Many figures are written in AED inside sentences, calculator inputs and notes (service
+ * charge, upkeep, Golden Visa line, CSV), so a non-AED choice shows two currencies on one page. Until every
+ * figure converts with one stated rate, the site shows AED only and hides the switcher. The conversion code
+ * below stays for that later work.
+ */
+export const CURRENCY_SWITCH_ENABLED = false;
+
 /** Fixed rates reference date */
 export const RATES_AS_OF = "2026-11-10";
 

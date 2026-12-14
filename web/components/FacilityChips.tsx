@@ -22,7 +22,7 @@ type Props = {
 export default function FacilityChips({ facilities, showNames = false, className = "", onToggle, hidden = [], routes, mode = "line" }: Props) {
   const t = useT();
   return (
-    <ul className={`grid gap-1.5 ${showNames ? "sm:grid-cols-2" : "grid-cols-2"} ${className}`}>
+    <ul className={`grid gap-1.5 [&>li]:min-w-0 ${showNames ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2"} ${className}`}>
       {FACILITIES.map((f) => {
         const hit = facilities.find((x) => x.id === f.id);
         const off = hidden.includes(f.id);
