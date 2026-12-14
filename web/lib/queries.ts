@@ -487,6 +487,16 @@ export type MapFeature = {
 /** Placed buildings for the map. `footprint` is GeoJSON: the OpenStreetMap outline grown by 2.5 m (so our coloured
  *  tower wraps the grey basemap one instead of flickering against it), or a small octagon round an approximate
  *  position. Positions themselves are untouched here: they come from `dpi place-buildings`. */
+/** The one source for the building counts shown on the homepage, the map legend and the API meta:
+ *  `listed` buildings are matched to DLD records, `placed` of them have a position and are drawn on the map
+ *  (the same filter as mapBuildings), `approx` of those are only a point (drawn as a square block). */
+export async function buildingCounts(): Promise<{ listed: number; placed: number; approx: number }> {
+  const r = await one<{ listed: number; placed: number; approx: number }>(
+    `select count(*)::int as listed, count(geom)::int as placed, count(*) filter (where geom is not null and ST_Dimension(geom) <> 2)::int as approx
+       from buildings where match_confidence >= $1`, [MIN_CONFIDENCE]);
+  return r ?? { listed: 0, placed: 0, approx: 0 };
+}
+
 export async function mapBuildings(): Promise<MapFeature[]> {
   return query<MapFeature>(
     `select b.slug, b.name_en as name, coalesce(c.name_common, c.name_official) as community,

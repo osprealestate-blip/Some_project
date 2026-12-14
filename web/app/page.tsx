@@ -47,7 +47,7 @@ async function StatsBlock() {
   const stats = await homeStats();
   const items = stats && stats.buildings > 0
     ? [
-        { v: compactCount(stats.buildings), l: t("Buildings with figures") },
+        { v: compactCount(stats.buildings), l: t("Buildings matched to DLD data") },
         { v: compactCount(stats.sales), l: t("Sales on record") },
         { v: compactCount(stats.rents), l: t("Rent contracts on record") },
       ]
@@ -67,7 +67,7 @@ async function StatsNote() {
   const { t } = await getT();
   const stats = await homeStats();
   if (!stats) return null;
-  return <p className="mx-auto mt-2 max-w-6xl px-1 text-xs text-[var(--muted)]">{stats.placed > 0 && <>{t("{n} buildings have figures; {m} of them are drawn on the map ({a} at an approximate position), the other {r} are listed but not placed yet.", { n: stats.buildings.toLocaleString("en-US"), m: stats.placed.toLocaleString("en-US"), a: stats.approx.toLocaleString("en-US"), r: (stats.buildings - stats.placed).toLocaleString("en-US") })}{" "}</>}{t("Counts are DLD records in our database")}{stats.sourceDate ? `, ${t("data as of")} ${day(stats.sourceDate)}` : ""}. {t("Source")}: {SOURCES.dldSales}; {SOURCES.dldRents}.</p>;
+  return <p className="mx-auto mt-2 max-w-6xl px-1 text-xs text-[var(--muted)]">{stats.placed > 0 && <>{t("{n} buildings are matched to DLD data; {m} of them are drawn on the map ({a} at an approximate position), the other {r} are listed but not placed yet.", { n: stats.buildings.toLocaleString("en-US"), m: stats.placed.toLocaleString("en-US"), a: stats.approx.toLocaleString("en-US"), r: (stats.buildings - stats.placed).toLocaleString("en-US") })}{" "}</>}{t("Counts are DLD records in our database")}{stats.sourceDate ? `, ${t("data as of")} ${day(stats.sourceDate)}` : ""}. {t("Source")}: {SOURCES.dldSales}; {SOURCES.dldRents}.</p>;
 }
 
 export default async function Home() {

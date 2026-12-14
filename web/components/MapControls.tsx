@@ -20,6 +20,8 @@ type Props = {
   legend: LegendItem[];
   hidden: number[];
   periodEnd: string | null;
+  /** Buildings matched to DLD records (the homepage count); the legend rows add up to the ones drawn. */
+  listed?: number | null;
   onSettings: (s: MapSettings) => void;
   onTheme: (t: ThemeId) => void;
   overlays: Overlays;
@@ -114,6 +116,17 @@ export default function MapControls(p: Props) {
 
       <div className="overflow-y-auto px-2.5 py-2">
         <div className="mb-1 font-medium">{t(def.title)}</div>
+        {(() => {
+          const drawn = p.legend.reduce((n, l) => n + l.count, 0);
+          const rest = p.listed != null ? p.listed - drawn : 0;
+          return (
+            <p className="mb-1 text-[11px] text-[var(--muted)]">
+              {rest > 0
+                ? t("{m} of {n} buildings are drawn here; {r} are listed but not placed yet.", { m: drawn.toLocaleString("en-US"), n: p.listed!.toLocaleString("en-US"), r: rest.toLocaleString("en-US") })
+                : t("{m} buildings are drawn here.", { m: drawn.toLocaleString("en-US") })}
+            </p>
+          );
+        })()}
         <ul className="space-y-0.5" aria-label={t("Legend: click a row to show or hide those buildings")}>
           {p.legend.map((l) => {
             const off = p.hidden.includes(l.cls);
@@ -134,7 +147,7 @@ export default function MapControls(p: Props) {
           })}
         </ul>
         <p className="mt-1.5 text-[11px] leading-snug text-[var(--muted)]">
-          {t("Click a row to hide or show it. Grey: too few deals for a figure.")}{" "}{t("The rows count the buildings drawn on this map; buildings with figures but no position are listed on their pages only.")}{" "}
+          {t("Click a row to hide or show it. Grey: too few deals for a figure.")}{" "}{t("The rows add up to the buildings drawn on this map. Buildings without a position are listed on their pages only.")}{" "}
           {t("Source")}: {tList(t, def.source)}{p.periodEnd ? `, ${t("data to {date}", { date: day(p.periodEnd) })}` : ""}.
           {def.estimate && <> <strong className="font-medium">{t(DISCLAIMER)}</strong></>}
         </p>

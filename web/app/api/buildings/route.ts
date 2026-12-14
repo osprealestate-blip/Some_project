@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { hasDatabase } from "@/lib/db";
 import type { MapBuildingProps } from "@/lib/mapMetrics";
-import { dataFreshness, mapBuildings } from "@/lib/queries";
+import { buildingCounts, dataFreshness, mapBuildings } from "@/lib/queries";
 import { change } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
@@ -13,12 +13,12 @@ const round = (v: number | null, step = 1) => (v == null ? null : Math.round(v /
 export async function GET() {
   if (!hasDatabase()) return NextResponse.json({ type: "FeatureCollection", features: [] });
   try {
-    const [rows, fresh] = await Promise.all([mapBuildings(), dataFreshness()]);
+    const [rows, fresh, counts] = await Promise.all([mapBuildings(), dataFreshness(), buildingCounts().catch(() => null)]);
     return NextResponse.json(
       {
         type: "FeatureCollection",
-        // Foreign member (allowed by GeoJSON): the last day the 12-month figures cover, for the legend's source line.
-        meta: { periodEnd: fresh.period_end },
+        // Foreign member (allowed by GeoJSON): the last day the 12-month figures cover, for the legend's source line, and the number of buildings matched to DLD records (the homepage's count) for its total line.
+        meta: { periodEnd: fresh.period_end, listed: counts?.listed ?? null },
         features: rows.map((r) => {
           const properties: MapBuildingProps & { lng: number; lat: number; height: number } = {
             slug: r.slug,
