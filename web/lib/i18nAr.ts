@@ -2,6 +2,19 @@
  *  The key is the English text used in the code; `{name}` style placeholders must stay as they are.
  *  This is a first pass written for review by a native Arabic speaker before launch. */
 export const AR: Record<string, string> = {
+  "Figures from registered DLD sales and rents. Estimate, not a valuation or financial advice.": "أرقام من مبيعات وإيجارات مسجلة في دائرة الأراضي والأملاك. تقدير وليس تقييماً أو نصيحة مالية.",
+  "What happens next": "ماذا يحدث بعد ذلك",
+  "{op} will contact you once, on the channel you choose, about this property only.": "سيتواصل معك {op} مرة واحدة، عبر القناة التي تختارها، بشأن هذا العقار فقط.",
+  "The operator of this site will contact you once, on the channel you choose, about this property only.": "سيتواصل معك مشغّل هذا الموقع مرة واحدة، عبر القناة التي تختارها، بشأن هذا العقار فقط.",
+  "The check compares this building with its recent registered sales and rents. It is free and has no obligation.": "يقارن الفحص هذا المبنى بمبيعاته وإيجاراته المسجلة حديثاً. الفحص مجاني وبلا أي التزام.",
+  "Send my request": "أرسل طلبي",
+  "Key figures": "الأرقام الرئيسية",
+  "Before you sign": "قبل أن توقّع",
+  "Ownership costs": "تكاليف الملكية",
+  "About these numbers": "عن هذه الأرقام",
+  "Strong is 15 or more sales in 12 months, Limited is 5 to 14, Low is under 5.": "قوي: 15 عملية بيع أو أكثر في 12 شهراً، محدود: من 5 إلى 14، منخفض: أقل من 5.",
+  "Phone navigation": "التنقل على الهاتف",
+  "Map": "الخريطة",
   "Life Score": "مؤشر جودة الحياة",
   // liquid glass homepage
   "I want to understand a building in Dubai": "أريد أن أفهم مبنى في دبي",

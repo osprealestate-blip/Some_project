@@ -107,7 +107,7 @@ export default function BuildingCard({ slug, view, currency, features, onClose, 
     setTab(TABS.some(([id]) => id === tabParam) ? (tabParam as Tab) : "overview");
     setData(null);
     setState("loading");
-    fetchCard(slug, lang).then((d) => { if (live) { setData(d); setState("ok"); onFacilities(d.facilities, d.routing); if (d.facilities.length > 0 && window.matchMedia("(min-width: 768px)").matches) onNearby(true); } }).catch(() => { if (live) setState("error"); });
+    fetchCard(slug, lang).then((d) => { if (live) { setData(d); setState("ok"); onFacilities(d.facilities, d.routing); if (d.facilities.length > 0) { if (window.matchMedia("(min-width: 768px)").matches) onNearby(true); else setTimeout(() => { if (live) onNearby(true); }, 2600); } } }).catch(() => { if (live) setState("error"); });
     return () => { live = false; };
     // onFacilities is stable (state setter wrapper).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -241,6 +241,12 @@ export default function BuildingCard({ slug, view, currency, features, onClose, 
         </button>}
       </div>
       {!peeking && <p className="text-xs tabular-nums text-[var(--muted)]">{t("{n} sales in 12 months", { n: count(sales) })} · {t("Year on year")} {pct(change, 1, true)}</p>}
+      {peeking && <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-semibold tabular-nums">
+        <span>{t("Median rent")} {rent != null ? `${formatShortPrice(rent, currency)}/${t("yr")}` : "–"}</span>
+        <span aria-hidden="true">·</span>
+        <span>{t("Life Score")} {lifeNow != null ? `${lifeNow}/100` : "–"}</span>
+        <span className={`rounded-full px-2.5 py-0.5 text-xs ${conf.level === "good" ? "tint-good" : conf.level === "limited" ? "tint-warn" : "tint-neutral"}`}>{conf.label}</span>
+      </p>}
       {peeking && (
         <div className="flex gap-2">
           {data && data.facilities.length > 0 && (

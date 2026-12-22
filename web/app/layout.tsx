@@ -9,6 +9,7 @@ import { LangPage, LangProvider } from "@/components/LangProvider";
 import { dirOf, makeT } from "@/lib/i18n";
 import { getServerLang } from "@/lib/lang";
 import { BubbleProvider } from "@/components/Bubble";
+import BottomNav from "@/components/BottomNav";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -32,6 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <SiteHeader />
           <div id="main" tabIndex={-1} className="flex-1 outline-none"><LangPage>{children}</LangPage></div>
           <SiteFooter />
+          <BottomNav />
         </LangProvider>
         </BubbleProvider>
       </body>

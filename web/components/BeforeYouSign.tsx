@@ -24,7 +24,7 @@ export default function BeforeYouSign({ data, periodEnd, currency, slug }: { dat
   const { serviceCharge: sc, rents, netYield, verdict, confidence, rentConfidence } = data;
   const money = (n: number) => formatAedWithConverted(n, currency);
   return (
-    <section aria-labelledby="before-you-sign" className="mt-4 rounded-xl border border-[var(--accent)] bg-[var(--panel)] p-4">
+    <section aria-labelledby="before-you-sign" className="mt-4 rounded-[28px] border border-[#7dd3fc] bg-gradient-to-br from-[#e0f2fe] via-[#f0f9ff] to-[#ecfeff] p-5 text-[#0f2742] shadow-[inset_0_1px_0_#fff,0_14px_36px_rgb(14_116_144/0.14)]">
       <h2 id="before-you-sign" className="text-base font-semibold">Before you sign</h2>
       <p className="text-xs text-[var(--muted)]">What this building's own records say, in one place.</p>
       <dl className="mt-2 divide-y divide-[var(--border)]">

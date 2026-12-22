@@ -1,4 +1,5 @@
 import type { BuildingImage } from "@/lib/queries";
+import HeroSkyline from "./HeroSkyline";
 
 const SOURCE_LABEL: Record<BuildingImage["source"], string> = {
   own: "Our own photo", wikimedia: "Wikimedia Commons", mapillary: "Mapillary", map: "Map snapshot", developer: "Developer page",
@@ -23,7 +24,7 @@ function Credit({ img, name }: { img: BuildingImage; name: string }) {
     );
   }
   return (
-    <figcaption className="mt-1 text-xs text-[var(--muted)]">
+    <figcaption className="px-2 pb-1 pt-1.5 text-xs text-[#5b6b80]">
       {img.source === "own" ? "Photo: our own." : <>Photo: {img.author ?? "unknown"}{img.licence ? <>, {img.licence_url ? <a className="link" href={img.licence_url} target="_blank" rel="noopener noreferrer">{img.licence}</a> : img.licence}</> : null}.</>}
       {" "}Source: {img.source_url ? <a className="link" href={img.source_url} target="_blank" rel="noopener noreferrer">{SOURCE_LABEL[img.source]}</a> : SOURCE_LABEL[img.source]}.
     </figcaption>
@@ -35,17 +36,22 @@ export default function BuildingGallery({ images, name }: { images: BuildingImag
   if (images.length === 0) {
     // Honest fallback: most buildings have no free-licence photo, and we never borrow one from a portal.
     return (
-      <p className="mt-3 text-xs text-[var(--muted)]" data-testid="no-photo">
-        No free-licence photo of this building yet. We only show photos we may use, with credit.
-      </p>
+      <figure className="mt-4" data-testid="no-photo">
+        <div className="relative aspect-[16/7] overflow-hidden rounded-[28px] bg-gradient-to-b from-[#0f2742] via-[#0e5a78] to-[#0e7490] shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]">
+          <HeroSkyline className="absolute inset-x-0 bottom-0 h-3/4 w-full text-white/25" />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0f2742]/60 to-transparent" />
+          <span className="glass-dark absolute start-3 top-3 rounded-full px-3 py-1 text-xs font-semibold">{name}</span>
+        </div>
+        <figcaption className="mt-1.5 text-xs text-[var(--muted)]">Building illustration, not a photo of this building. We only show photos we may use, with credit.</figcaption>
+      </figure>
     );
   }
   const [main, ...rest] = images;
   return (
     <section aria-label={`Photos of ${name}`} className="mt-4">
-      <figure>
+      <figure className="glass rounded-[28px] p-2">
         {/* eslint-disable-next-line @next/next/no-img-element -- remote free-licence files; no image optimiser configured */}
-        <img src={main.url} alt={main.title ?? `${name}`} loading="lazy" decoding="async" className="aspect-video w-full rounded-lg border border-[var(--border)] object-cover" />
+        <img src={main.url} alt={main.title ?? `${name}`} loading="lazy" decoding="async" className="aspect-video w-full rounded-[22px] object-cover" />
         <Credit img={main} name={name} />
       </figure>
       {rest.length > 0 && (

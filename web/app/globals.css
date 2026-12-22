@@ -294,3 +294,15 @@ html:has([data-map-page]) { overflow: hidden; overscroll-behavior: none; }
 /* One attribution line on the map, small and glass, never wrapped over the colour bar. Folded to the (i) button on phones. */
 .maplibregl-ctrl.maplibregl-ctrl-attrib { background: rgb(255 255 255 / 0.82); border-radius: 999px 0 0 0; font-size: 10.5px; color: #0f2742; }
 @media (min-width: 768px) { .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-inner { white-space: nowrap; } }
+
+/* Phone bottom pill nav: room under the page, and the map page lifts its own bottom controls above the pill. */
+@media (max-width: 767px) {
+  body { padding-bottom: 4.5rem; }
+  html:has([data-map-page]) body { padding-bottom: 0; }
+  html:has([data-map-page]):not([data-building-selected]) [data-colour-bar] { bottom: 4.75rem !important; }
+  html:has([data-map-page]):not([data-building-selected]) .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { transform: translateY(-9.5rem); }
+  html:has([data-map-page]):not([data-building-selected]) [data-map-legend-chip], html:has([data-map-page]):not([data-building-selected]) [data-map-legend] { bottom: 11.25rem !important; }
+}
+
+/* Anchors on the building page land below the sticky header and summary bar. */
+main [id] { scroll-margin-top: 9.5rem; }

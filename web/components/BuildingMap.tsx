@@ -1660,7 +1660,7 @@ export default function BuildingMap({
         </p>
       )}
       {cardMode && legend && (
-        <div role="group" aria-label={t("Colour the map by")} className={`absolute inset-x-0 bottom-9 z-10 flex justify-center px-2 ${selected || villa ? "max-md:hidden" : ""} ${compare.length ? "md:bottom-20" : ""}`}>
+        <div role="group" data-colour-bar aria-label={t("Colour the map by")} className={`absolute inset-x-0 bottom-9 z-10 flex justify-center px-2 ${selected || villa ? "max-md:hidden" : ""} ${compare.length ? "md:bottom-20" : ""}`}>
           <div className="glass pointer-events-auto flex max-w-full gap-1 overflow-x-auto rounded-full p-1 text-xs">
             <button type="button" onClick={() => setForYou(true)} className="shrink-0 rounded-full bg-cyan-300 px-3 py-1.5 font-semibold text-slate-900 hover:bg-cyan-200">{t("★ For you")}</button>
             {(["psf", "yield", "sales", "change"] as const).map((id) => (

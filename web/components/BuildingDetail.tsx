@@ -31,6 +31,10 @@ import CoverageNotice from "@/components/CoverageNotice";
 import EvidenceProfile from "@/components/EvidenceProfile";
 import RentVsBuy from "@/components/RentVsBuy";
 import BeforeYouSign from "@/components/BeforeYouSign";
+import BuildingSummaryBar from "@/components/BuildingSummaryBar";
+import { dataConfidence } from "@/lib/confidence";
+import { lifeScore } from "@/lib/lifeScore";
+import { isUsablePlace } from "@/lib/placeNames";
 import { beforeYouSign } from "@/lib/beforeYouSign";
 import { evidenceProfile } from "@/lib/evidenceProfile";
 import { rentVsBuyRows } from "@/lib/rentVsBuy";
@@ -167,6 +171,31 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
         </p>
       )}
       {!panel && <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"><Link className="link" href={`/compare?ids=${b.slug}`}>Compare with other buildings</Link><PrintButton /></p>}
+      {!panel && (
+        <BuildingSummaryBar
+          name={b.name_en}
+          slug={b.slug}
+          cta={t("Check my property")}
+          confidenceLabel={t("Data confidence")}
+          confidence={dataConfidence(all?.sale_count_12m, t)}
+          figures={[
+            { label: t("Median sale price"), value: formatShortPrice(all?.sale_median_price_12m, currency) },
+            { label: t("Price / sq ft"), value: formatPsf(all?.sale_median_psf_12m, currency) },
+            ...(offPlan ? [] : [
+              { label: t("Gross yield (est.)"), value: pct(glanceYield) },
+              { label: t("Median rent"), value: all?.rent_median_12m != null ? `${formatShortPrice(all?.rent_median_12m, currency)}/${t("yr")}` : "–" },
+            ]),
+            { label: t("Life Score"), value: placed && places.length > 0 ? `${lifeScore(places.filter(isUsablePlace)).score}/100` : "–" },
+          ]}
+          links={[
+            { href: "#before-you-sign", label: t("Before you sign") },
+            { href: "#key-figures", label: t("Key figures") },
+            { href: "#ownership-costs", label: t("Ownership costs") },
+            { href: "#nearby", label: t("Nearby") },
+            { href: "#about-numbers", label: t("About these numbers") },
+          ]}
+        />
+      )}
       <WhatsAppButton name={b.name_en} slug={b.slug} compact />
       <AtAGlance
         verdict={verdict}
@@ -184,6 +213,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
       <BuildingGallery images={images} name={b.name_en} />
       <FavouriteButton slug={b.slug} name={b.name_en} />
       <DataBadge saleCount={all?.sale_count_12m} periodEnd={periodEnd} />
+      {!panel && <p className="mt-2 text-sm text-[var(--muted)]">{t("Data confidence")}: <strong className="text-[var(--fg)]">{dataConfidence(all?.sale_count_12m, t).label}</strong>. {dataConfidence(all?.sale_count_12m, t).detail}. {t("Strong is 15 or more sales in 12 months, Limited is 5 to 14, Low is under 5.")}</p>}
       <CoverageNotice dmCode={b.dm_code} stamps={stamps} />
       {evidenceState(all?.sale_count_12m) !== "ok" && (
         <p className="mt-2 rounded-lg border border-dashed border-[var(--border)] p-3 text-sm text-[var(--muted)]">
@@ -196,7 +226,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
       <EvidenceProfile rows={evidence} />
       <ViewToggle />
 
-      <section aria-label="Key figures" className={`mt-4 grid grid-cols-2 gap-3 ${panel ? "" : "sm:grid-cols-3 lg:grid-cols-5"}`}>
+      <section id="key-figures" aria-label="Key figures" className={`mt-4 grid grid-cols-2 gap-3 ${panel ? "" : "sm:grid-cols-3 lg:grid-cols-5"}`}>
         <Stat label="Median sale price" value={formatShortPrice(all?.sale_median_price_12m, currency)} note={`${count(all?.sale_count_12m ?? 0)} sales in 12 months`} meaning="Half of the apartments sold here in the last 12 months went for less than this." />
         <Stat term="price-per-sq-ft" label="Median price per sq ft" value={formatPsf(all?.sale_median_psf_12m, currency)} meaning="Price for each square foot, so flats of different sizes can be compared." />
         <Stat label="Change on a year earlier" value={pct(yoy, 1, true)} note="Median per sq ft" meaning="Compares the last 12 months with the 12 before. It also reflects which flats happened to sell, not only prices." />
@@ -211,7 +241,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
       </SourceNote>
       <KeyTerms />
 
-      <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      {panel && <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <a className="link adv-only" href="#sale-prices">Sale prices and rentals</a>
         <a className="link adv-only" href="#history">History</a>
         <a className="link adv-only" href="#recent-sales">Comparable sales</a>
@@ -219,7 +249,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
         <a className="link" href="#nearby">Nearby</a>
         <a className="link" href="#about-numbers">About these numbers</a>
         <a className="link adv-only" href="#methodology">Data and methodology</a>
-      </nav>
+      </nav>}
 
       {offPlan && (
         <section className="mt-8 rounded-lg border border-[var(--border)] bg-[var(--panel)] p-4">

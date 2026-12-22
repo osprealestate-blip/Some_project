@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { BubbleButton } from "./Bubble";
+import { BRAND } from "@/config/brand";
 import { useT } from "./LangProvider";
 
 /** Consent line. Neutral on purpose: it names no company, so the request belongs to whoever operates the site. */
 export const CONSENT = "I agree that the operator of this site may contact me about this property using the details above. Only what I type here is kept, it is used only to reply about this property, and it is not sold. I can ask for it to be deleted at any time.";
 
 /** Short "check my property" request. Stores only what is typed here (see /api/lead); no account, no sign-in. */
-export default function LeadForm({ property = "", slug = null }: { property?: string; slug?: string | null }) {
+export type Recap = { label: string; value: string }[];
+
+export default function LeadForm({ property = "", slug = null, recap = [] }: { property?: string; slug?: string | null; recap?: Recap }) {
   const t = useT();
   const [kind, setKind] = useState<"whatsapp" | "email">("whatsapp");
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
@@ -43,9 +45,24 @@ export default function LeadForm({ property = "", slug = null }: { property?: st
 
   if (state === "done") return <p role="status" className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-4 text-sm">{kind === "email" ? t("Thank you. We will contact you on the email address you gave.") : t("Thank you. We will contact you on the WhatsApp number you gave.")}</p>;
 
-  const input = "mt-1 min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-base";
+  const input = "mt-1 min-h-12 w-full rounded-[18px] border border-[rgb(15_39_66/0.25)] bg-white px-4 text-base text-[#0f2742]";
   return (
     <form onSubmit={submit} className="space-y-3">
+      {recap.length > 0 && (
+        <div className="glass rounded-[24px] p-4">
+          <p className="text-sm font-semibold text-[#0f2742]">{property}</p>
+          <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-4">
+            {recap.map((r) => (
+              <div key={r.label}><dt className="text-[11px] text-[#5b6b80]">{r.label}</dt><dd className="font-semibold tabular-nums text-[#0f2742]">{r.value}</dd></div>
+            ))}
+          </dl>
+          <p className="mt-2 text-xs text-[#5b6b80]">{t("Figures from registered DLD sales and rents. Estimate, not a valuation or financial advice.")}</p>
+        </div>
+      )}
+      <div className="rounded-[24px] bg-[#e0f2fe] p-4 text-sm text-[#0f2742]">
+        <p className="font-semibold">{t("What happens next")}</p>
+        <p className="mt-1">{BRAND.operator ? t("{op} will contact you once, on the channel you choose, about this property only.", { op: BRAND.operator }) : t("The operator of this site will contact you once, on the channel you choose, about this property only.")} {t("The check compares this building with its recent registered sales and rents. It is free and has no obligation.")}</p>
+      </div>
       <label className="block text-sm">{t("Building or address")}
         <input name="property" required minLength={2} maxLength={200} defaultValue={property} className={input} />
       </label>
@@ -75,9 +92,9 @@ export default function LeadForm({ property = "", slug = null }: { property?: st
         <span>{t(CONSENT)}</span>
       </label>
       {error && <p role="alert" className="text-sm text-[var(--warn)]">{error}</p>}
-      <BubbleButton type="submit" disabled={state === "busy"} className="bubble-btn-full">
-        {state === "busy" ? t("Sending…") : t("Check my property")}
-      </BubbleButton>
+      <button type="submit" disabled={state === "busy"} className="btn-cta w-full min-h-12 disabled:opacity-100 disabled:brightness-90">
+        {state === "busy" ? t("Sending…") : t("Send my request")}
+      </button>
     </form>
   );
 }
