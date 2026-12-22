@@ -30,7 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
       <h1 className="text-2xl font-semibold">Compare buildings</h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
-        Put up to four buildings side by side. The figures are shown as they are, with no ranking: a higher or lower number is not better or worse by itself. Change the currency with the selector in the header.
+        Put up to four buildings side by side. The figures are shown as they are, with no ranking: a higher or lower number is not better or worse by itself.
       </p>
 
       {missing.length > 0 && (
@@ -42,9 +42,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ i
       <div className="mt-5"><ComparePicker slugs={items.map((i) => i.building.slug)} /></div>
 
       {figures.length === 0 ? (
-        <p className="mt-8 text-sm text-[var(--muted)]">
-          Search for a building above to start. You can also open a <Link className="link" href="/buildings">building list</Link> and use the Compare link on any building page.
-        </p>
+        <section aria-label="Start a comparison" className="glass mt-8 rounded-[28px] p-6 sm:p-8">
+          <h2 className="text-lg font-semibold text-[#0f2742]">Pick two buildings to see them side by side</h2>
+          <p className="mt-1 max-w-xl text-sm text-[#5b6b80]">Search a building in the box above, or start from a ready-made pair. Each figure keeps its source and date, and nothing is ranked for you.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/compare?ids=23-marina,marina-tower" className="btn-cta">23 Marina and Marina Tower</Link>
+            <Link href="/buildings" className="chip-glass border border-[rgb(15_39_66/0.15)]">Browse the building list</Link>
+          </div>
+        </section>
       ) : (
         <>
           {figures.length === 1 && <p className="mt-6 text-sm text-[var(--muted)]">Add at least one more building to compare.</p>}

@@ -2,6 +2,11 @@
  *  The key is the English text used in the code; `{name}` style placeholders must stay as they are.
  *  This is a first pass written for review by a native Arabic speaker before launch. */
 export const AR: Record<string, string> = {
+  "Selected": "المحدد",
+  "No filter selected": "لم يتم اختيار مرشح",
+  "Apply": "تطبيق",
+  "How much daily life is within walking distance. Each group earns full points within 400 m, falling to none at 2 km.": "مقدار الحياة اليومية ضمن مسافة المشي. تحصل كل مجموعة على النقاط كاملة ضمن 400 م وتنخفض إلى صفر عند 2 كم.",
+  "Formula: the six weights add to 100 (metro or tram 25, supermarket 20, school 15, health 15, park or beach 15, leisure 10). Community benchmark: not available yet, so no comparison is claimed.": "المعادلة: الأوزان الستة مجموعها 100 (مترو أو ترام 25، سوبرماركت 20، مدرسة 15، صحة 15، حديقة أو شاطئ 15، ترفيه 10). مقارنة المجتمع غير متاحة بعد، لذا لا ندّعي أي مقارنة.",
   "Figures from registered DLD sales and rents. Estimate, not a valuation or financial advice.": "أرقام من مبيعات وإيجارات مسجلة في دائرة الأراضي والأملاك. تقدير وليس تقييماً أو نصيحة مالية.",
   "What happens next": "ماذا يحدث بعد ذلك",
   "{op} will contact you once, on the channel you choose, about this property only.": "سيتواصل معك {op} مرة واحدة، عبر القناة التي تختارها، بشأن هذا العقار فقط.",

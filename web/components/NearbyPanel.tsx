@@ -27,20 +27,29 @@ export default function NearbyPanel({ places, placed }: { places: Place[]; place
   const sources = [...new Set(places.map((p) => `${POI_SOURCE[p.source] ?? p.source} (${p.source_date})`))];
   return (
     <div>
-      <div className="flex items-baseline gap-3">
-        <div className="text-3xl font-semibold tabular-nums">{ls.score}</div>
-        <div className="text-sm text-[var(--muted)]">{t("Life Score out of 100 (basic)")}</div>
+      <div className="rounded-[28px] border border-[#7dd3fc] bg-gradient-to-br from-[#e0f2fe] via-[#f0f9ff] to-[#ecfeff] p-5 text-[#0f2742]">
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <div className="text-5xl font-semibold tabular-nums">{ls.score}<span className="text-xl text-[#5b6b80]">/100</span></div>
+          <div className="text-sm font-semibold">{t("Life Score out of 100 (basic)")}</div>
+        </div>
+        <p className="mt-1 text-sm text-[#475569]">{t("How much daily life is within walking distance. Each group earns full points within 400 m, falling to none at 2 km.")}</p>
+        <ul className="mt-3 space-y-2.5 text-sm">
+          {ls.groups.map((g) => (
+            <li key={g.id}>
+              <div className="flex justify-between gap-2">
+                <span className="font-medium">{t(g.label)}</span>
+                <span className="tabular-nums text-[#475569]">
+                  {g.nearest ? `${metres(g.nearest.distance_m)} · ${Math.round(g.points)}/${g.weight}` : `${t("none within 2 km")} · 0/${g.weight}`}
+                </span>
+              </div>
+              <div role="img" aria-label={`${Math.round(g.points)} / ${g.weight}`} className="mt-1 h-2 overflow-hidden rounded-full bg-white/80">
+                <div className="h-full rounded-full bg-gradient-to-r from-[var(--brand-blue)] to-[var(--brand-teal)]" style={{ width: `${Math.round((g.points / g.weight) * 100)}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs text-[#475569]">{t("Formula: the six weights add to 100 (metro or tram 25, supermarket 20, school 15, health 15, park or beach 15, leisure 10). Community benchmark: not available yet, so no comparison is claimed.")}</p>
       </div>
-      <ul className="mt-3 text-sm">
-        {ls.groups.map((g) => (
-          <li key={g.id} className="flex justify-between gap-2 border-b border-[var(--border)] py-1">
-            <span>{t(g.label)}</span>
-            <span className="text-[var(--muted)] tabular-nums">
-              {g.nearest ? `${metres(g.nearest.distance_m)} · ${Math.round(g.points)}/${g.weight}` : `${t("none within 2 km")} · 0/${g.weight}`}
-            </span>
-          </li>
-        ))}
-      </ul>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
         {GROUP_ORDER.map(([cat, label]) => {
           const list = dedupePlaces(places.filter((p) => p.category === cat && isUsablePlace(p))).slice(0, 6);

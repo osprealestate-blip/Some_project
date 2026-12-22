@@ -306,3 +306,6 @@ html:has([data-map-page]) { overflow: hidden; overscroll-behavior: none; }
 
 /* Anchors on the building page land below the sticky header and summary bar. */
 main [id] { scroll-margin-top: 9.5rem; }
+
+/* Focus on dark glass and over the hero photo: a cyan ring that holds contrast on navy. */
+.glass-dark :focus-visible, [data-hero] :focus-visible { outline: 3px solid var(--brand-cyan); outline-offset: 2px; }

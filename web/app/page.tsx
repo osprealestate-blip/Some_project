@@ -89,11 +89,14 @@ export default async function Home() {
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="px-3 pt-3 sm:px-6 sm:pt-4">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-[#0f2742] text-white">
-          <Image src={BRAND.hero.src} alt={t(BRAND.hero.alt)} fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover object-[15%_center]" />
-          {/* Contrast overlay: strongest behind the text on the left, lighter where the tower is, darker again at the foot. */}
-          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgb(6_24_46/0.84)_0%,rgb(8_32_58/0.62)_45%,rgb(8_32_58/0.22)_100%)] max-sm:bg-[linear-gradient(180deg,rgb(6_24_46/0.86)_0%,rgb(8_32_58/0.5)_55%,rgb(6_24_46/0.82)_100%)]" />
-          <div className="relative px-4 pb-6 pt-10 sm:px-8 sm:pt-14 lg:pb-8">
+        <div data-hero className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-[#0f2742] text-white">
+          <div className="absolute inset-x-0 top-0 h-full max-sm:h-72">
+            <Image src={BRAND.hero.src} alt={t(BRAND.hero.alt)} fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover object-[12%_center] max-sm:object-[2%_center]" />
+            {/* Contrast overlay. Desktop: strongest behind the text on the left, lighter where the tower is. Phone: the photo sits at the top, clear,
+                and fades into the navy panel the text is on, so the Burj Khalifa stays visible. */}
+            <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgb(6_24_46/0.84)_0%,rgb(8_32_58/0.62)_45%,rgb(8_32_58/0.22)_100%)] max-sm:bg-[linear-gradient(180deg,rgb(6_24_46/0.1)_0%,rgb(6_24_46/0.25)_45%,#0f2742_100%)]" />
+          </div>
+          <div className="relative px-4 pb-6 pt-52 sm:px-8 sm:pt-14 lg:pb-8">
             <h1 className="max-w-2xl text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">{t("Understand Dubai, building by building")}</h1>
             <p className="mt-3 max-w-xl text-base text-white sm:text-lg">
               {t("Registered Dubai Land Department sales and rent contracts for each building. Not asking prices, not listings. Free, no login.")}
