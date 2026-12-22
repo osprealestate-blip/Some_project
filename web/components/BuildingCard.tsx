@@ -9,6 +9,8 @@ import type { FacilityId, NearestFacility } from "@/lib/facilities";
 import type { RouteMap } from "@/lib/routeLines";
 import { ROUTE_MODES, type RouteMode } from "@/lib/routing";
 import { dataConfidence } from "@/lib/confidence";
+import { lifeScore } from "@/lib/lifeScore";
+import { isUsablePlace } from "@/lib/placeNames";
 import { count, day, formatMoney, formatPsf, formatShortPrice, pct, roomsLabel, sqft } from "@/lib/format";
 import type { MapBuildingProps } from "@/lib/mapMetrics";
 import { DISCLAIMER, SOURCES } from "@/lib/sources";
@@ -73,7 +75,7 @@ function useDesktop() {
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   const t = useT();
   return (
-    <div className="min-w-0 rounded-lg bg-white/[0.06] px-2.5 py-2 ring-1 ring-white/10">
+    <div className="min-w-0 rounded-2xl bg-white/70 px-2.5 py-2 ring-1 ring-[rgb(15_39_66/0.1)]">
       <div className="truncate text-[11px] text-[var(--muted)]">{t(label)}</div>
       <div className="mt-0.5 break-words text-[15px] font-semibold leading-tight tabular-nums">{value}</div>
       {note && <div className="truncate text-[10.5px] text-[var(--muted)]">{t(note)}</div>}
@@ -105,7 +107,7 @@ export default function BuildingCard({ slug, view, currency, features, onClose, 
     setTab(TABS.some(([id]) => id === tabParam) ? (tabParam as Tab) : "overview");
     setData(null);
     setState("loading");
-    fetchCard(slug, lang).then((d) => { if (live) { setData(d); setState("ok"); onFacilities(d.facilities, d.routing); } }).catch(() => { if (live) setState("error"); });
+    fetchCard(slug, lang).then((d) => { if (live) { setData(d); setState("ok"); onFacilities(d.facilities, d.routing); if (d.facilities.length > 0 && window.matchMedia("(min-width: 768px)").matches) onNearby(true); } }).catch(() => { if (live) setState("error"); });
     return () => { live = false; };
     // onFacilities is stable (state setter wrapper).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -186,6 +188,8 @@ export default function BuildingCard({ slug, view, currency, features, onClose, 
   const sales = sum ? sum.sales : feature?.sales ?? 0;
   const price = sum ? sum.price : feature?.price ?? null;
   const change = sum ? sum.change : feature?.change ?? null;
+  const rent = sum ? sum.rent : null;
+  const lifeNow = useMemo(() => (data && data.places.length > 0 ? lifeScore(data.places.filter(isUsablePlace)).score : null), [data]);
   const conf = dataConfidence(sales, t);
   const [confInfo, setConfInfo] = useState(false);
   const periodEnd = data?.periodEnd ?? null;
@@ -229,13 +233,14 @@ export default function BuildingCard({ slug, view, currency, features, onClose, 
         <Tile label="Price / sq ft" value={formatMoney(psf, currency)} />
         <Tile label="Median sale price" value={formatShortPrice(price, currency)} />
         <Tile label="Gross yield (est.)" value={pct(yld)} />
-        {!peeking && <Tile label="Sales, 12 mo" value={count(sales)} />}
-        {!peeking && <Tile label="Year on year" value={pct(change, 1, true)} />}
-        {!peeking && <button type="button" onClick={() => setConfInfo((v) => !v)} aria-expanded={confInfo} className="min-w-0 rounded-lg bg-white/[0.06] px-2.5 py-2 text-start ring-1 ring-white/10 hover:bg-white/10">
-          <div className="truncate text-[11px] text-[var(--muted)]">{t("Data confidence")} ⓘ</div>
-          <div className={`mt-0.5 truncate text-[15px] font-semibold ${conf.level === "good" ? "text-[var(--good)]" : conf.level === "limited" ? "text-[var(--warn)]" : "text-[var(--muted)]"}`}>{conf.label}</div>
+        {!peeking && <Tile label="Median rent" value={rent != null ? `${formatShortPrice(rent, currency)}/${t("yr")}` : "–"} />}
+        {!peeking && <Tile label="Life Score" value={lifeNow != null ? `${lifeNow}/100` : "–"} />}
+        {!peeking && <button type="button" onClick={() => setConfInfo((v) => !v)} aria-expanded={confInfo} className={`min-w-0 rounded-2xl px-2.5 py-2 text-start ${conf.level === "good" ? "tint-good" : conf.level === "limited" ? "tint-warn" : "tint-neutral"}`}>
+          <div className="truncate text-[11px] opacity-80">{t("Data confidence")} ⓘ</div>
+          <div className="mt-0.5 truncate text-[15px] font-semibold">{conf.label}</div>
         </button>}
       </div>
+      {!peeking && <p className="text-xs tabular-nums text-[var(--muted)]">{t("{n} sales in 12 months", { n: count(sales) })} · {t("Year on year")} {pct(change, 1, true)}</p>}
       {peeking && (
         <div className="flex gap-2">
           {data && data.facilities.length > 0 && (
@@ -281,12 +286,13 @@ export default function BuildingCard({ slug, view, currency, features, onClose, 
       {!peeking && <p className="mt-auto text-[10.5px] leading-snug text-[var(--muted)]">
         {t("Source: DLD sales and rents")}{periodEnd ? `, ${t("data to {date}", { date: day(periodEnd) })}` : ""}; {t("places from OpenStreetMap, KHDA, DHA.")}{data?.routing && ` ${t("Walk and drive times are estimates from OpenStreetMap routing, without traffic or waiting.")}`} {t(DISCLAIMER)}
       </p>}
-      {!peeking && <div className="flex gap-2">
-        <button type="button" onClick={() => onView("panel")} className="min-w-0 flex-1 rounded-xl bg-cyan-300 px-3 py-2.5 text-sm font-semibold text-slate-900 hover:bg-cyan-200">
+      {/* Actions stay in view while the details scroll. */}
+      {!peeking && <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-auto flex gap-2 border-t border-[rgb(15_39_66/0.1)] bg-white/95 px-4 pb-4 pt-3 backdrop-blur">
+        <button type="button" onClick={() => onView("panel")} className="btn-cta min-w-0 flex-1 text-sm">
           {t("Explore building")}
         </button>
         <SaveMenu slug={slug} name={name} />
-        <button type="button" onClick={() => onCompare(slug)} aria-pressed={compared.includes(slug)} className="shrink-0 rounded-xl bg-white/10 px-3 py-2.5 text-sm font-medium hover:bg-white/20">
+        <button type="button" onClick={() => onCompare(slug)} aria-pressed={compared.includes(slug)} className="min-h-11 shrink-0 rounded-full bg-[#eef2f7] px-4 text-sm font-semibold text-[#0f2742] hover:bg-[#e0f2fe]">
           {compared.includes(slug) ? t("✓ Comparing") : t("+ Compare")}
         </button>
       </div>}

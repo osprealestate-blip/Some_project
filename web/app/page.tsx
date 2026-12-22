@@ -103,7 +103,7 @@ export default async function Home() {
               <SearchBox variant="hero" placeholder={t("Search a building or area")} autoFocus={false} />
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="text-sm text-white">{t("Popular")}:</span>
-                <Link href="/search?q=23%20Marina" className="chip-glass">{t("23 Marina")}</Link>
+                <Link href="/map?building=23-marina" className="chip-glass">{t("23 Marina")}</Link>
                 <Link href="/search?q=Burj%20Khalifa" className="chip-glass">{t("Burj Khalifa")}</Link>
                 <Link href="/map" className="chip-glass">{t("Explore buildings")}</Link>
               </div>

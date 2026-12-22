@@ -16,7 +16,7 @@ export default function MapModeSwitch({ mode, onChange }: { mode: MapMode; onCha
   );
   return (
     <div className="pointer-events-none absolute inset-x-0 top-3 z-20 flex justify-center md:top-4 [html[data-building-selected]_&]:max-md:hidden [html[data-welcome-open]_&]:hidden">
-      <div role="group" aria-label={t("Map view")} className="pointer-events-auto flex gap-0.5 rounded-full border border-white/70 bg-white/90 p-0.5 shadow-lg backdrop-blur-md">
+      <div role="group" aria-label={t("Map view")} className="glass pointer-events-auto flex gap-0.5 rounded-full p-1">
         {btn("buildings", t("Buildings"))}
         {btn("communities", t("Communities"))}
       </div>

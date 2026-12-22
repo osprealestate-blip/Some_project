@@ -61,12 +61,13 @@ export default function MapSidebar({ compareCount }: { compareCount: number }) {
   const row = "flex w-full items-start gap-2 rounded-lg border border-[#0f2742]/10 bg-white px-2.5 py-2 text-start text-[13px] hover:border-cyan-500 aria-pressed:border-cyan-500 aria-pressed:bg-cyan-50";
   return (
     <nav aria-label={t("Map tools")} className="absolute start-3 top-14 z-20 flex items-start gap-2 md:top-16 [html[data-building-selected]_&]:max-md:hidden [html[data-community-selected]_&]:max-md:hidden [html[data-welcome-open]_&]:hidden">
-      <ul className="flex flex-col gap-1 rounded-2xl border border-white/70 bg-white/85 p-1 shadow-lg backdrop-blur-md">
+      <ul className="glass flex flex-col gap-1 rounded-[22px] p-1">
         {SECTIONS.map((s) => (
           <li key={s.id}>
             <button type="button" onClick={() => setOpen(open === s.id ? null : s.id)} aria-expanded={open === s.id} aria-label={t(s.label)} title={t(s.label)}
-              className={`relative grid h-10 w-10 place-items-center rounded-xl text-[#0f2742] hover:bg-cyan-50 ${open === s.id ? "bg-cyan-100" : ""}`}>
+              className={`relative flex h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-2xl text-[#0f2742] transition-colors hover:bg-cyan-50 md:h-14 md:w-[4.5rem] ${open === s.id ? "bg-cyan-100" : ""}`}>
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={s.icon} /></svg>
+              <span className="hidden max-w-full px-0.5 text-center text-[10px] font-semibold leading-[1.05] md:block">{t(s.label)}</span>
               {s.id === "compare" && compareCount > 0 && <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-cyan-500 px-1 text-[10px] font-bold text-white">{compareCount}</span>}
             </button>
           </li>

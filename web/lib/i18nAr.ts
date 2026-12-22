@@ -2,6 +2,7 @@
  *  The key is the English text used in the code; `{name}` style placeholders must stay as they are.
  *  This is a first pass written for review by a native Arabic speaker before launch. */
 export const AR: Record<string, string> = {
+  "Life Score": "مؤشر جودة الحياة",
   // liquid glass homepage
   "I want to understand a building in Dubai": "أريد أن أفهم مبنى في دبي",
   "Popular": "الأكثر بحثاً",

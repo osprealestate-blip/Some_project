@@ -14,6 +14,8 @@ import { DEFAULT_THEME, THEMES, THEME_IDS, type ThemeId } from "@/lib/mapThemes"
 
 type Props = {
   compact: boolean;
+  /** The map page has its own colour-by bar, so the legend does not repeat it. */
+  pillBar?: boolean;
   settings: MapSettings;
   theme: ThemeId;
   currency: Currency;
@@ -42,7 +44,7 @@ export default function MapControls(p: Props) {
   const t = useT();
   const { settings: s, currency } = p;
   const def = METRICS[s.metric];
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(!!p.compact); // folded by default on the main map: the colour bar below is the control, the legend is one tap away
   const [tuning, setTuning] = useState(false);
 
   // Start folded on phones so the map stays visible.
@@ -65,7 +67,9 @@ export default function MapControls(p: Props) {
     p.onSettings({ ...s, mode: "custom", [key]: def.fromDisplay(n, currency) });
   };
 
-  const metricSelect = (
+  const metricSelect = p.pillBar ? (
+    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--fg)]">{t(def.label)}</span>
+  ) : (
     <label className="flex min-w-0 flex-1 items-center gap-2">
       <span className="shrink-0 text-[var(--muted)]">{t("Colour by")}</span>
       <select
@@ -84,7 +88,7 @@ export default function MapControls(p: Props) {
         type="button"
         data-map-legend-chip
         onClick={() => setOpen(true)}
-        className="absolute bottom-[8.25rem] start-2 z-10 flex items-center gap-2 rounded-full sm:bottom-auto sm:start-auto sm:end-2 sm:top-2 border border-[var(--border)] bg-[var(--panel)]/95 px-3 py-1.5 text-xs shadow-md backdrop-blur"
+        className="absolute bottom-[8.25rem] start-2 z-10 flex items-center gap-2 rounded-full sm:bottom-auto sm:start-auto sm:end-2 sm:top-2 glass min-h-11 px-4 text-xs"
         aria-expanded="false"
       >
         <span className="inline-block h-2.5 w-12 rounded-full" style={{ background: gradient(p.legend.filter((l) => l.cls >= 0).map((l) => l.color)) }} />
@@ -95,7 +99,7 @@ export default function MapControls(p: Props) {
   }
 
   return (
-    <div data-map-legend className="absolute bottom-[8.25rem] start-2 z-10 max-md:z-30 flex max-h-[calc(100%-11rem)] w-[min(300px,calc(100%-1rem))] sm:bottom-auto sm:start-auto sm:end-2 sm:top-2 sm:max-h-[calc(100%-9rem)] flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]/95 text-xs shadow-lg backdrop-blur">
+    <div data-map-legend className="absolute bottom-[8.25rem] start-2 z-10 max-md:z-30 glass flex max-h-[calc(100%-11rem)] w-[min(300px,calc(100%-1rem))] sm:bottom-auto sm:start-auto sm:end-2 sm:top-2 sm:max-h-[calc(100%-9rem)] flex-col overflow-hidden rounded-[22px] text-xs">
       <div className="flex items-center gap-1.5 border-b border-[var(--border)] px-2.5 py-2">
         {metricSelect}
         {!p.compact && (

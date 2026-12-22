@@ -1347,14 +1347,14 @@ export default function BuildingMap({
       const rise = Math.min(260, ((f.height || 0) / mpp) * Math.sin((map.getPitch() * Math.PI) / 180));
       const bx = box.left + p.x, by = box.top + p.y - rise / 2;
       const W = 392, H = Math.min(500, window.innerHeight - 192), GAP = 64; // 120px kept free at the bottom for the colour switcher
-      const minX = 76, maxX = window.innerWidth - W - 16;
+      const minX = 100, maxX = window.innerWidth - W - 16;
       let x = bx - GAP - W; // to the left of the building by default
       if (x < minX) x = bx + GAP <= maxX ? bx + GAP : minX;
       // With the nearby places on, the camera frames them in the area right of the left edge: the card docks there instead of
       // following the building, so it never covers the building or the places it points at.
       if (dockCard) x = minX;
       x = Math.max(minX, Math.min(maxX, x));
-      const y = Math.max(72, Math.min(window.innerHeight - H - 120, by - H / 2));
+      const y = Math.max(132, Math.min(window.innerHeight - H - 120, by - H / 2));
       root.style.setProperty("--card-x", `${Math.round(x)}px`);
       root.style.setProperty("--card-y", `${Math.round(y)}px`);
       const svg = leaderRef.current;
@@ -1539,6 +1539,7 @@ export default function BuildingMap({
         <div className={villa ? "hidden" : selected ? "contents max-sm:hidden" : "contents"}>
         <MapControls
           compact={controls === "legend"}
+          pillBar={cardMode}
           settings={settings}
           theme={theme}
           currency={currency}
@@ -1660,7 +1661,7 @@ export default function BuildingMap({
       )}
       {cardMode && legend && (
         <div role="group" aria-label={t("Colour the map by")} className={`absolute inset-x-0 bottom-9 z-10 flex justify-center px-2 ${selected || villa ? "max-md:hidden" : ""} ${compare.length ? "md:bottom-20" : ""}`}>
-          <div className="pointer-events-auto flex max-w-full gap-1 overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--panel)]/95 p-1 text-xs shadow-md backdrop-blur">
+          <div className="glass pointer-events-auto flex max-w-full gap-1 overflow-x-auto rounded-full p-1 text-xs">
             <button type="button" onClick={() => setForYou(true)} className="shrink-0 rounded-full bg-cyan-300 px-3 py-1.5 font-semibold text-slate-900 hover:bg-cyan-200">{t("★ For you")}</button>
             {(["psf", "yield", "sales", "change"] as const).map((id) => (
               <button key={id} type="button" aria-pressed={settings.metric === id} title={id === "change" ? t("Median price per sq ft against the 12 months before. Needs enough sales in both years.") : t(METRICS[id].title)}
@@ -1670,7 +1671,7 @@ export default function BuildingMap({
                   if (id === "psf") sp.delete("m"); else sp.set("m", id);
                   window.history.replaceState(null, "", `/map${sp.toString() ? `?${sp}` : ""}`);
                 }}
-                className={`shrink-0 rounded-full px-3 py-1.5 font-medium ${settings.metric === id ? "bg-[var(--accent)] text-white" : "hover:bg-[var(--grid)]"}`}>
+                className={`min-h-9 shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${settings.metric === id ? "bg-[var(--brand-teal)] text-white" : "text-[#0f2742] hover:bg-[rgb(15_39_66/0.08)]"}`}>
                 {t(METRICS[id].label)}
               </button>
             ))}
