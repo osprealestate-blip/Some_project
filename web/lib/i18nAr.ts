@@ -2,6 +2,14 @@
  *  The key is the English text used in the code; `{name}` style placeholders must stay as they are.
  *  This is a first pass written for review by a native Arabic speaker before launch. */
 export const AR: Record<string, string> = {
+  // liquid glass homepage
+  "I want to understand a building in Dubai": "أريد أن أفهم مبنى في دبي",
+  "Popular": "الأكثر بحثاً",
+  "23 Marina": "23 مارينا",
+  "Burj Khalifa": "برج خليفة",
+  "Data as of": "البيانات حتى",
+  "Photo": "الصورة",
+  "Burj Khalifa rising over Downtown Dubai": "برج خليفة يعلو وسط مدينة دبي",
   // homepage
   "Search homes": "ابحث عن عقار",
   "Buy or rent": "شراء أو إيجار",

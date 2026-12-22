@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { BRAND } from "@/config/brand";
 import SearchBox from "@/components/SearchBox";
-import HeroSkyline from "@/components/HeroSkyline";
 import { compactCount, homeStats } from "@/lib/homeStats";
 import { getT } from "@/lib/lang";
 import { getConversionNote } from "@/config/currency";
@@ -53,13 +54,19 @@ async function StatsBlock() {
       ]
     : null;
   return items ? (
-    <dl className="flex gap-6 lg:gap-8">
-      {items.map((x) => (
-        <div key={x.l}><dd className="text-2xl font-semibold tabular-nums sm:text-3xl">{x.v}</dd><dt className="text-xs text-white/85 sm:text-sm">{x.l}</dt></div>
-      ))}
-    </dl>
+    <div>
+      <dl className="flex flex-wrap gap-2 sm:gap-3">
+        {items.map((x) => (
+          <div key={x.l} className="glass-dark stat-pill flex items-baseline gap-2.5">
+            <dd className="text-xl font-semibold tabular-nums sm:text-2xl">{x.v}</dd>
+            <dt className="text-xs text-white sm:text-sm">{x.l}</dt>
+          </div>
+        ))}
+      </dl>
+      {stats?.sourceDate && <p className="mt-2 ps-2 text-xs text-white">{t("Data as of")} {day(stats.sourceDate)}</p>}
+    </div>
   ) : (
-    <p className="max-w-56 rounded-lg bg-white/15 px-3 py-2 text-sm">{t("Limited information available. Figures appear once the data is loaded.")}</p>
+    <p className="glass-dark max-w-xs rounded-2xl px-4 py-3 text-sm">{t("Limited information available. Figures appear once the data is loaded.")}</p>
   );
 }
 
@@ -82,23 +89,33 @@ export default async function Home() {
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="px-3 pt-3 sm:px-6 sm:pt-4">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-b from-[#3d6a99] via-[#5a85b2] to-[#4c76a3] text-white">
-          <HeroSkyline className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 w-full text-[#1d3a58]/20" />
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-[#0f2742] text-white">
+          <Image src={BRAND.hero.src} alt={t(BRAND.hero.alt)} fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover object-[15%_center]" />
+          {/* Contrast overlay: strongest behind the text on the left, lighter where the tower is, darker again at the foot. */}
+          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgb(6_24_46/0.84)_0%,rgb(8_32_58/0.62)_45%,rgb(8_32_58/0.22)_100%)] max-sm:bg-[linear-gradient(180deg,rgb(6_24_46/0.86)_0%,rgb(8_32_58/0.5)_55%,rgb(6_24_46/0.82)_100%)]" />
           <div className="relative px-4 pb-6 pt-10 sm:px-8 sm:pt-14 lg:pb-8">
-            <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-              <div>
-                <h1 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">{t("Understand Dubai, building by building")}</h1>
-                <p className="mt-3 max-w-xl text-base text-white/90 sm:text-lg">
-                  {t("Registered Dubai Land Department sales and rent contracts for each building. Not asking prices, not listings. Free, no login.")}
-                </p>
+            <h1 className="max-w-2xl text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">{t("Understand Dubai, building by building")}</h1>
+            <p className="mt-3 max-w-xl text-base text-white sm:text-lg">
+              {t("Registered Dubai Land Department sales and rent contracts for each building. Not asking prices, not listings. Free, no login.")}
+            </p>
+            <div className="glass-dark mt-7 max-w-2xl rounded-[28px] p-4 sm:p-5">
+              <p className="mb-3 text-base font-medium text-white sm:text-lg">{t("I want to understand a building in Dubai")}</p>
+              <SearchBox variant="hero" placeholder={t("Search a building or area")} autoFocus={false} />
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="text-sm text-white">{t("Popular")}:</span>
+                <Link href="/search?q=23%20Marina" className="chip-glass">{t("23 Marina")}</Link>
+                <Link href="/search?q=Burj%20Khalifa" className="chip-glass">{t("Burj Khalifa")}</Link>
+                <Link href="/map" className="chip-glass">{t("Explore buildings")}</Link>
               </div>
+            </div>
+            <div className="mt-6">
               <Suspense fallback={<div className="h-12 w-64" aria-hidden="true" />}><StatsBlock /></Suspense>
             </div>
-            <div className="mt-8 text-[var(--fg)]">
-              <SearchBox placeholder={t("Search a building or area")} autoFocus={false} />
-            </div>
-            <p className="mt-2 text-sm font-medium">
-              <Link href="/off-plan" className="inline-flex min-h-11 items-center underline underline-offset-4">{t("Off-plan projects")}</Link>
+            <p className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
+              <Link href="/off-plan" className="inline-flex min-h-11 items-center text-white underline underline-offset-4">{t("Off-plan projects")}</Link>
+              <span className="rounded-full bg-[#06182e]/80 px-3 py-1 text-xs text-white">
+                {t("Photo")}: <a className="underline" href={BRAND.hero.sourceUrl} target="_blank" rel="noopener noreferrer">{BRAND.hero.credit}</a>, <a className="underline" href={BRAND.hero.licenceUrl} target="_blank" rel="noopener noreferrer">{BRAND.hero.licence}</a>
+              </span>
             </p>
           </div>
         </div>
@@ -109,9 +126,9 @@ export default async function Home() {
         <h2 className="mb-4 text-base font-semibold">{t("Where do you want to start?")}</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {ENTRY_CARDS.map((card) => (
-            <Link key={card.title} href={card.href} className="flex min-h-24 flex-col justify-center rounded-lg border border-[var(--border)] bg-[var(--panel)] p-4 transition-colors hover:border-[var(--accent)] focus-visible:border-[var(--accent)]">
+            <Link key={card.title} href={card.href} className="glass glass-lift flex min-h-28 flex-col justify-center rounded-3xl p-5">
               <span className="text-base font-semibold">{t(card.title)} <span aria-hidden="true" className="text-[var(--accent)] rtl:inline-block rtl:rotate-180">→</span></span>
-              <span className="mt-1 text-sm text-[var(--muted)]">{t(card.blurb)}</span>
+              <span className="mt-1 text-sm text-[#5b6b80]">{t(card.blurb)}</span>
             </Link>
           ))}
         </div>
@@ -132,12 +149,12 @@ export default async function Home() {
               const lfl = s?.like_for_like_change ?? null;
               const yoy = lfl ?? change(s?.sale_median_psf_12m, s?.sale_median_psf_prev_12m);
               return (
-                <Link key={c.code} href={`/community/${c.code}`} className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-4 hover:border-[var(--accent)]">
+                <Link key={c.code} href={`/community/${c.code}`} className="glass glass-lift rounded-3xl p-5">
                   <div className="font-medium">{t(c.label)}</div>
                   <div className="text-xs text-[var(--muted)]">{c.officialName}{c.scope ? " (incl. JBR, Bluewaters, Dubai Harbour)" : ""}</div>
                   {s ? (
                     <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                      <div><dt className="text-xs text-[var(--muted)]">{t("Median price")}</dt><dd className="tabular-nums">{formatPsf(s.sale_median_psf_12m, currency)}</dd></div>
+                      <div><dt className="text-xs text-[#5b6b80]">{t("Median price")}</dt><dd className="text-xl font-semibold tabular-nums text-[#0f2742]">{formatPsf(s.sale_median_psf_12m, currency)}</dd></div>
                       <div><dt className="text-xs text-[var(--muted)]">{lfl != null ? t("Year on year, same towers") : t("Year on year")}</dt><dd className="tabular-nums">{pct(yoy, 1, true)}</dd></div>
                       <div><dt className="text-xs text-[var(--muted)]">{t("Median rent")}</dt><dd className="tabular-nums">{formatShortPrice(s.rent_median_12m, currency)}/{t("yr")}</dd></div>
                       <div><dt className="text-xs text-[var(--muted)]">{t("Buildings")}</dt><dd className="tabular-nums">{d?.buildings ?? "–"}</dd></div>

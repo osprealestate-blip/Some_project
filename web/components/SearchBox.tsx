@@ -12,7 +12,7 @@ type Hit = { kind: "building" | "community" | "developer" | "facility" | "cluste
 const KIND_LABEL: Record<Hit["kind"], string> = { building: "", community: "Area", developer: "Developer", facility: "Map search", cluster: "Villa cluster" };
 
 /** `mapMode`: on the map page a building result opens its card on the map instead of leaving for its page. */
-export default function SearchBox({ autoFocus = false, placeholder = "Search a building or area", mapMode: mapModeProp = false }: { autoFocus?: boolean; placeholder?: string; mapMode?: boolean }) {
+export default function SearchBox({ autoFocus = false, placeholder = "Search a building or area", mapMode: mapModeProp = false, variant }: { autoFocus?: boolean; placeholder?: string; mapMode?: boolean; variant?: "hero" | "quiet" }) {
   const router = useRouter();
   const t = useT();
   const pathname = usePathname();
@@ -106,28 +106,33 @@ export default function SearchBox({ autoFocus = false, placeholder = "Search a b
     <div className="relative">
       {mapMode ? (
         <input type="search" {...inputProps} className="w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-base outline-none sm:text-sm focus:border-[var(--accent)]" />
+      ) : variant ? (
+        <>
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="pointer-events-none absolute start-5 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--ink-muted)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <input type="search" {...inputProps} className={`search-pill ${variant === "quiet" ? "search-pill-quiet" : ""}`} />
+        </>
       ) : (
         <SoapBubbleSearch {...inputProps} className="bubble-search" />
       )}
       {open && noMatch && (
-        <div role="status" className="absolute inset-x-0 top-full z-30 mt-1 rounded-md border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-sm shadow-lg">
+        <div role="status" className="glass-menu absolute inset-x-0 top-full z-30 mt-2 px-4 py-3 text-sm text-[#0f2742]">
           <p>{t("No match for “{q}”. It may not have a page yet.", { q: q.trim() })}</p>
           <a href="/communities" className="mt-1 inline-block text-[var(--accent)] underline">{t("Browse all areas")}</a>
         </div>
       )}
       {open && hits.length > 0 && (
-        <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-80 overflow-auto rounded-md border border-[var(--border)] bg-[var(--panel)] py-1 text-sm shadow-lg">
-          {noExact && <li role="presentation" className="px-3 py-1.5 text-xs text-[var(--muted)]">{t("No exact match for “{q}”. Closest results:", { q: q.trim() })}</li>}
+        <ul id={listId} role="listbox" className="glass-menu absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-auto py-2 text-sm text-[#0f2742]">
+          {noExact && <li role="presentation" className="px-4 py-1.5 text-xs text-[#5b6b80]">{t("No exact match for “{q}”. Closest results:", { q: q.trim() })}</li>}
           {hits.map((h, i) => (
             <li key={`${h.kind}-${h.slug}`} role="option" aria-selected={i === active}>
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => go(h)}
-                className={`flex w-full items-baseline justify-between gap-2 px-3 py-1.5 text-start ${i === active ? "bg-[var(--bg)]" : ""} hover:bg-[var(--bg)]`}
+                className={`flex min-h-11 w-full items-center justify-between gap-2 px-4 py-2 text-start ${i === active ? "bg-[#e0f2fe]" : ""} hover:bg-[#e0f2fe]`}
               >
                 <span className="min-w-0 break-words">{h.name}{h.kind === "building" && h.unplaced && <FlagChips likelyOffPlan={!!h.likelyOffPlan} />}</span>
-                <span className="shrink-0 text-xs text-[var(--muted)]">{h.kind === "building" ? h.community : h.kind === "cluster" ? `${t("Villa cluster")}${h.community ? ` · ${h.community}` : ""}` : t(KIND_LABEL[h.kind])}</span>
+                <span className="shrink-0 text-xs text-[#5b6b80]">{h.kind === "building" ? h.community : h.kind === "cluster" ? `${t("Villa cluster")}${h.community ? ` · ${h.community}` : ""}` : t(KIND_LABEL[h.kind])}</span>
               </button>
             </li>
           ))}
