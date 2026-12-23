@@ -118,11 +118,8 @@ export default async function Home() {
             <div className="mt-6">
               <Suspense fallback={<div className="h-12 w-64" aria-hidden="true" />}><StatsBlock /></Suspense>
             </div>
-            <p className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
+            <p className="mt-4 text-sm font-medium">
               <Link href="/off-plan" className="inline-flex min-h-11 items-center text-white underline underline-offset-4">{t("Off-plan projects")}</Link>
-              <span className="rounded-full bg-[#06182e]/80 px-3 py-1 text-xs text-white">
-                {t("Photo")}: <a className="underline" href={BRAND.hero.sourceUrl} target="_blank" rel="noopener noreferrer">{BRAND.hero.credit}</a>, <a className="underline" href={BRAND.hero.licenceUrl} target="_blank" rel="noopener noreferrer">{BRAND.hero.licence}</a>
-              </span>
             </p>
           </div>
         </div>
