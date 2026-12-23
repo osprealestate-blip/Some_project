@@ -44,7 +44,7 @@ export default function MapControls(p: Props) {
   const t = useT();
   const { settings: s, currency } = p;
   const def = METRICS[s.metric];
-  const [open, setOpen] = useState(!!p.compact); // folded by default on the main map: the colour bar below is the control, the legend is one tap away
+  const [open, setOpen] = useState(false); // folded everywhere by default: on the main map the colour bar is the control, on the small building-page map the legend must not cover the map; one tap opens it
   const [tuning, setTuning] = useState(false);
 
   // Start folded on phones so the map stays visible.
@@ -88,7 +88,7 @@ export default function MapControls(p: Props) {
         type="button"
         data-map-legend-chip
         onClick={() => setOpen(true)}
-        className="absolute bottom-[8.25rem] start-2 z-10 flex items-center gap-2 rounded-full sm:bottom-auto sm:start-auto sm:end-2 sm:top-2 glass min-h-11 px-4 text-xs"
+        className={`absolute start-2 z-10 flex items-center gap-2 rounded-full glass px-4 text-xs ${p.compact ? "bottom-2 min-h-11" : "bottom-[8.25rem] min-h-11 sm:bottom-auto sm:start-auto sm:end-2 sm:top-2"}`}
         aria-expanded="false"
       >
         <span className="inline-block h-2.5 w-12 rounded-full" style={{ background: gradient(p.legend.filter((l) => l.cls >= 0).map((l) => l.color)) }} />
@@ -99,7 +99,7 @@ export default function MapControls(p: Props) {
   }
 
   return (
-    <div data-map-legend className="absolute bottom-[8.25rem] start-2 z-10 max-md:z-30 glass flex max-h-[calc(100%-11rem)] w-[min(300px,calc(100%-1rem))] sm:bottom-auto sm:start-auto sm:end-2 sm:top-2 sm:max-h-[calc(100%-9rem)] flex-col overflow-hidden rounded-[22px] text-xs">
+    <div data-map-legend className={`absolute start-2 z-10 max-md:z-30 glass flex flex-col overflow-hidden rounded-[22px] text-xs ${p.compact ? "bottom-2 max-h-[85%] w-[min(220px,calc(100%-1rem))]" : "bottom-[8.25rem] max-h-[calc(100%-11rem)] w-[min(300px,calc(100%-1rem))] sm:bottom-auto sm:start-auto sm:end-2 sm:top-2 sm:max-h-[calc(100%-9rem)]"}`}>
       <div className="flex items-center gap-1.5 border-b border-[var(--border)] px-2.5 py-2">
         {metricSelect}
         {!p.compact && (

@@ -236,7 +236,7 @@ export default function BuildingCard({ slug, view, currency, features, onClose, 
         {!peeking && <Tile label="Median rent" value={rent != null ? `${formatShortPrice(rent, currency)}/${t("yr")}` : "–"} />}
         {!peeking && <Tile label="Life Score" value={lifeNow != null ? `${lifeNow}/100` : "–"} />}
         {!peeking && <button type="button" onClick={() => setConfInfo((v) => !v)} aria-expanded={confInfo} className={`min-w-0 rounded-2xl px-2.5 py-2 text-start ${conf.level === "good" ? "tint-good" : conf.level === "limited" ? "tint-warn" : "tint-neutral"}`}>
-          <div className="truncate text-[11px] opacity-80">{t("Data confidence")} ⓘ</div>
+          <div className="truncate text-xs">{t("Data confidence")} ⓘ</div>
           <div className="mt-0.5 truncate text-[15px] font-semibold">{conf.label}</div>
         </button>}
       </div>

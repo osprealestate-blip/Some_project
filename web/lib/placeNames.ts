@@ -10,10 +10,10 @@ export const GENERIC_PLACE_NAMES: readonly string[] = [
 ];
 
 /** Names that are not a school although the source files them as one (a coding or tuition centre, for example). */
-const NOT_A_SCHOOL = /\b(icademy)\b/i;
+const NOT_A_SCHOOL = /\b(icademy|kinderopvang|smallsteps|leidsche)\b/i; // the last three: a Dutch childcare row mapped in Dubai by mistake
 
 /** Health rows that are not a place you can visit: shops and online services. */
-const NOT_HEALTH_WORDS = ["jewel\\w*", "gold", "diamonds?", "telehealth", "tele-health", "telemedicine", "tele-medicine", "virtual", "online", "e-clinic"];
+const NOT_HEALTH_WORDS = ["jewel\\w*", "gold", "diamonds?", "telehealth", "tele-health", "telemedicine", "tele-medicine", "virtual", "online", "e-clinic", "school", "schools"]; // a school filed as a clinic is the same school, listed under Schools
 export const NOT_A_HEALTH_PLACE_PATTERN = `\\m(${NOT_HEALTH_WORDS.join("|")})\\M`; // Postgres word boundaries
 const NOT_A_HEALTH_PLACE = new RegExp(`\\b(${NOT_HEALTH_WORDS.join("|")})\\b`, "i");
 
@@ -31,7 +31,7 @@ export function isUsablePlace(p: { category: string; name: string }): boolean {
 }
 
 /** Words of the school rule as a Postgres regex (case-insensitive), for SQL. */
-export const NOT_A_SCHOOL_PATTERN = "\\m(icademy)\\M";
+export const NOT_A_SCHOOL_PATTERN = "\\m(icademy|kinderopvang|smallsteps|leidsche)\\M";
 
 /** SQL condition for a pois row aliased `alias`, taking the three parameters at the given positions:
  *  generic names (text[]), the health pattern and the school pattern. */

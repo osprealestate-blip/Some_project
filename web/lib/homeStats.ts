@@ -6,17 +6,39 @@ import { buildingCounts } from "@/lib/queries";
  *  Real counts from our own tables for the homepage. Cached for 10 minutes per server instance (the counts are large). */
 export type HomeStats = { buildings: number; placed: number; approx: number; sales: number; rents: number; sourceDate: string | null };
 
-// The counts scan ~1.3M rows (4-10 s on the free database), so they are shared as one in-flight promise and kept
-// for an hour; the homepage streams them in (Suspense) instead of waiting for them.
-let cache: { at: number; value: Promise<HomeStats | null> } | null = null;
+// The counts scan ~1.4M rows (about 2 s warm, over 15 s right after a deploy while the database cache is cold). Two rules keep
+// the homepage honest: a FAILED load is never remembered (the next visitor retries after 20 s), and the last GOOD numbers are kept
+// and shown while a fresh count runs in the background, so one slow moment cannot blank the figures for an hour.
+let good: { at: number; value: HomeStats } | null = null;
+let inflight: Promise<HomeStats | null> | null = null;
+let lastFail = 0;
 const TTL_MS = 60 * 60 * 1000;
+const RETRY_MS = 20 * 1000;
+
+function refresh(): Promise<HomeStats | null> {
+  if (inflight) return inflight;
+  inflight = sharedStats()
+    .then((v) => { good = { at: Date.now(), value: v }; return v; })
+    .catch((e) => { lastFail = Date.now(); console.error("[homeStats] failed", e); return good?.value ?? null; })
+    .finally(() => { inflight = null; });
+  return inflight;
+}
 
 export function homeStats(): Promise<HomeStats | null> {
   if (!hasDatabase()) return Promise.resolve(null);
-  if (cache && Date.now() - cache.at < TTL_MS) return cache.value;
-  const value = sharedStats().catch(() => null);
-  cache = { at: Date.now(), value };
-  return value;
+  if (good && Date.now() - good.at < TTL_MS) return Promise.resolve(good.value);
+  if (good) { void refresh(); return Promise.resolve(good.value); } // stale but real: show it, refresh behind
+  if (!inflight && Date.now() - lastFail < RETRY_MS) return Promise.resolve(null);
+  return refresh();
+}
+
+/** The date of the newest DLD record, one small query, so the homepage can always say how fresh the data is. */
+export async function dataAsOf(): Promise<string | null> {
+  if (!hasDatabase()) return null;
+  try {
+    const r = await query<{ d: string | null }>("select max(period_end)::text as d from community_summary");
+    return r[0]?.d ?? null;
+  } catch { return null; }
 }
 
 // One count story (same filters as /api/buildings, which draws the map and its legend): `buildings` are matched to DLD records,
@@ -40,7 +62,8 @@ async function loadHomeStats(): Promise<HomeStats | null> {
     const c = await buildingCounts();
     const r = rows[0];
     if (r) value = { buildings: c.listed, placed: c.placed, approx: c.approx, sales: Number(r.sales), rents: Number(r.rents), sourceDate: r.source_date };
-  } catch {
+  } catch (e) {
+    console.error("[homeStats] query failed", e);
     value = null;
   }
   return value;

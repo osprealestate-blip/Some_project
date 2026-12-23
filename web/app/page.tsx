@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { BRAND } from "@/config/brand";
 import SearchBox from "@/components/SearchBox";
-import { compactCount, homeStats } from "@/lib/homeStats";
+import { compactCount, dataAsOf, homeStats } from "@/lib/homeStats";
 import { getT } from "@/lib/lang";
 import { getConversionNote } from "@/config/currency";
 import { LAUNCH_COMMUNITIES } from "@/lib/communities";
@@ -46,6 +46,7 @@ const ENTRY_CARDS: EntryCard[] = [
 async function StatsBlock() {
   const { t } = await getT();
   const stats = await homeStats();
+  const asOf = stats ? null : await dataAsOf();
   const items = stats && stats.buildings > 0
     ? [
         { v: compactCount(stats.buildings), l: t("Buildings matched to DLD data") },
@@ -66,7 +67,10 @@ async function StatsBlock() {
       {stats?.sourceDate && <p className="mt-2 ps-2 text-xs text-white">{t("Data as of")} {day(stats.sourceDate)}</p>}
     </div>
   ) : (
-    <p className="glass-dark max-w-xs rounded-2xl px-4 py-3 text-sm">{t("Limited information available. Figures appear once the data is loaded.")}</p>
+    <p className="glass-dark max-w-sm rounded-2xl px-4 py-3 text-sm">
+      {t("Live counts are being refreshed; reload in a minute.")}
+      {asOf ? ` ${t("Data as of")} ${day(asOf)}.` : ""}
+    </p>
   );
 }
 

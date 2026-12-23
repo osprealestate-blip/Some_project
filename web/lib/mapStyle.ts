@@ -8,12 +8,9 @@ export const DUBAI_PITCH = 45;
  *  [[west, south], [east, north]] from their Dubai Municipality polygons. */
 export const LAUNCH_BOUNDS: [[number, number], [number, number]] = [[55.112, 25.038], [55.299, 25.201]];
 
-/** Attribution that must show on every map (OSM licence, OpenMapTiles schema, Dubai Government open data licence). */
-export const MAP_ATTRIBUTION =
-  '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> ' +
-  '<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> ' +
-  '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · ' +
-  "Community boundaries: Dubai Municipality · Figures: Dubai Land Department";
+/** Our own credits, added to the ones the OpenFreeMap style already carries (OpenFreeMap, OpenMapTiles, OpenStreetMap, each with its link).
+ *  Do not repeat those here: the control would print them twice. */
+export const MAP_ATTRIBUTION = "Community boundaries: Dubai Municipality · Figures: Dubai Land Department";
 
 export function webglAvailable(): boolean {
   try {

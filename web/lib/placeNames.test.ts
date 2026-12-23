@@ -19,4 +19,9 @@ describe("isUsablePlace", () => {
     expect(isUsablePlace({ category: "health", name: "Medcare Medical Centre" })).toBe(true);
     expect(isUsablePlace({ category: "health", name: "Golden Sands Clinic" })).toBe(true);
   });
+  it("drops a Dutch childcare row and a school filed as a clinic", () => {
+    expect(isUsablePlace({ category: "school", name: "Kinderopvang smallsteps leidsche rijn" })).toBe(false);
+    expect(isUsablePlace({ category: "health", name: "Victory Heights Primary School" })).toBe(false);
+    expect(isUsablePlace({ category: "school", name: "Victory Heights Primary School" })).toBe(true);
+  });
 });

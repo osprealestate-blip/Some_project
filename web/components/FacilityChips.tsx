@@ -32,7 +32,7 @@ export default function FacilityChips({ facilities, showNames = false, className
               <FacilityIcon id={f.id} />
             </span>
             <span className={`min-w-0 text-start leading-tight ${off ? "opacity-50" : ""}`}>
-              <span className="block text-[11px] text-[var(--muted)]">{t(f.label)}</span>
+              <span className="block text-[12px] text-[#5b6b80]">{t(f.label)}</span>
               <span className="block truncate text-[13px] font-semibold tabular-nums text-[var(--fg)]">
                 {hit ? `${hit.approx ? "≈ " : ""}${km(hit.distanceM, t("km"))}` : "–"}
               </span>
@@ -41,7 +41,7 @@ export default function FacilityChips({ facilities, showNames = false, className
                   {routes?.[f.id] ? minutesLabel(routes[f.id]!.minutes, mode, t) : routes?.[f.id] === null ? t("no route found") : t("finding route…")}
                 </span>
               )}
-              {showNames && hit && <span className="block truncate text-[11px] text-[var(--muted)]">{hit.name}</span>}
+              {showNames && hit && <span className="line-clamp-2 break-words text-[11px] text-[#5b6b80]" title={hit.name}>{hit.name}</span>}
             </span>
           </>
         );

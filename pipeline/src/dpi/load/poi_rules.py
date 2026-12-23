@@ -18,9 +18,9 @@ GENERIC_NAMES = {
     "park", "school", "nursery", "kindergarten", "clinic", "hospital", "medical centre", "medical center", "pharmacy",
     "mall", "shopping mall", "supermarket", "gym", "cafe", "restaurant", "beach", "mosque", "unnamed", "unknown", "n/a",
 }
-NOT_A_SCHOOL = re.compile(r"\b(icademy)\b", re.I)
+NOT_A_SCHOOL = re.compile(r"\b(icademy|kinderopvang|smallsteps|leidsche)\b", re.I)
 NOT_A_HEALTH_PLACE = re.compile(
-    r"\b(jewel\w*|gold|diamonds?|telehealth|tele-health|telemedicine|tele-medicine|virtual|online|e-clinic)\b", re.I)
+    r"\b(jewel\w*|gold|diamonds?|telehealth|tele-health|telemedicine|tele-medicine|virtual|online|e-clinic|school|schools)\b", re.I)
 # A health row from the DHA file counts only when its category or name says it is a place of care.
 HEALTH_WORDS = re.compile(
     r"hospital|clinic|medical|dental|dentist|polyclinic|diagnostic|laborator|\blab\b|health|physio|dermat|ortho|"

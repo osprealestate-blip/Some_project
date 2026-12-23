@@ -903,9 +903,34 @@ export default function BuildingMap({
       // Community view names every community from a little further out, and keeps them while zoomed in; the picked one is always named.
       for (const { p, el } of items) el.style.display = (communities ? p.slug === communitySlug || (z >= p.labelZoom - 1 && z < 17.5) : z >= p.labelZoom && z < 15.5) ? "" : "none";
     };
-    sync();
-    map.on("zoom", sync);
-    return () => { map.off("zoom", sync); areaPopup.remove(); items.forEach((i) => i.marker.remove()); };
+    // Area names step aside for anything more important drawn over them: the docked sheet, the selected tower's tag, the nearby pins
+    // and their labels, the zoom tools, and each other (the broader area, shown from further out, wins).
+    const ranked = [...items].sort((a, b) => a.p.labelZoom - b.p.labelZoom);
+    const hit = (a: DOMRect, b: DOMRect) => a.left < b.right + 4 && a.right > b.left - 4 && a.top < b.bottom + 4 && a.bottom > b.top - 4;
+    const declutter = () => {
+      const root = map.getContainer().closest("main") ?? document;
+      const fixed = [...root.querySelectorAll<HTMLElement>("[role=dialog], .dpi-selected-tag, .dpi-dist, .dpi-pin, .maplibregl-ctrl-group, [data-map-legend], [data-map-legend-chip], [data-colour-bar]")]
+        .map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+      const kept: DOMRect[] = [];
+      for (const { p, el } of ranked) {
+        if (el.style.display === "none") continue;
+        el.style.visibility = "";
+        const r = el.getBoundingClientRect();
+        const keep = !(p.slug === communitySlug && communities) && (fixed.some((f) => hit(r, f)) || kept.some((k) => hit(r, k)));
+        if (keep) el.style.visibility = "hidden"; else kept.push(r);
+      }
+    };
+    let raf = 0;
+    const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(declutter); };
+    const sync2 = () => { sync(); later(); };
+    sync2();
+    map.on("zoom", sync2);
+    map.on("moveend", later);
+    map.on("idle", later);
+    const mo = new MutationObserver(later);
+    mo.observe(map.getCanvasContainer(), { childList: true });
+    const t1 = setTimeout(later, 600), t2 = setTimeout(later, 2200);
+    return () => { map.off("zoom", sync2); map.off("moveend", later); map.off("idle", later); mo.disconnect(); clearTimeout(t1); clearTimeout(t2); cancelAnimationFrame(raf); areaPopup.remove(); items.forEach((i) => i.marker.remove()); };
   }, [ready, areas, lang, mode, communitySlug]);
 
   // 3. Our layers on the current style: grey 3D city, launch outlines, coloured buildings.
@@ -1290,6 +1315,56 @@ export default function BuildingMap({
     return () => document.documentElement.removeAttribute(SELECTED_ATTR);
   }, [cardMode, selected, cardHidden]);
 
+  // A name tag on the selected tower, so it is obvious which building the sheet and the nearby pins belong to.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!cardMode || !map || !styleGen || mode !== "buildings") return;
+    const f = selected && raw ? raw.features.find((x) => x.properties.slug === selected) : null;
+    if (!f) return;
+    const lngLat: [number, number] = [f.properties.lng, f.properties.lat];
+    const label = String((f.properties as { name?: string }).name ?? selected);
+    // Four spots round the tower; the tag takes the first one that does not sit on a nearby pin or its label.
+    const spots: { anchor: "bottom-right" | "bottom-left" | "bottom" | "top"; offset: [number, number] }[] = [
+      { anchor: "bottom-right", offset: [-14, -26] }, { anchor: "bottom-left", offset: [14, -26] },
+      { anchor: "bottom", offset: [0, -40] }, { anchor: "top", offset: [0, 34] },
+    ];
+    let marker: maplibregl.Marker | null = null;
+    let at = -1;
+    const put = (k: number) => {
+      marker?.remove();
+      const el = document.createElement("div");
+      el.className = "dpi-selected-tag";
+      el.setAttribute("data-selected-tag", "");
+      el.textContent = label;
+      marker = new maplibregl.Marker({ element: el, anchor: spots[k].anchor, offset: spots[k].offset }).setLngLat(lngLat).addTo(map);
+      at = k;
+    };
+    const clashes = () => {
+      if (!marker) return false;
+      const r = marker.getElement().getBoundingClientRect();
+      return [...map.getContainer().querySelectorAll<HTMLElement>(".dpi-dist, .dpi-pin")].some((e) => {
+        const b = e.getBoundingClientRect();
+        return b.width > 0 && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top;
+      });
+    };
+    const settle = () => {
+      if (at >= 0 && !clashes()) return;
+      for (let k = 0; k < spots.length; k++) { put(k); if (!clashes()) return; }
+      put(0);
+    };
+    put(0);
+    let raf = 0;
+    const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(settle); };
+    const mo = new MutationObserver(later);
+    mo.observe(map.getCanvasContainer(), { childList: true });
+    map.on("moveend", later);
+    map.on("idle", later);
+    // The nearby labels are nudged apart a moment after they appear, so look again a few times while they settle.
+    let n = 0;
+    const iv = setInterval(() => { later(); if (++n > 12) clearInterval(iv); }, 700);
+    return () => { map.off("moveend", later); map.off("idle", later); mo.disconnect(); clearInterval(iv); cancelAnimationFrame(raf); marker?.remove(); };
+  }, [cardMode, selected, raw, styleGen, mode]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!cardMode || !map || !styleGen) return;
@@ -1647,7 +1722,7 @@ export default function BuildingMap({
       {cardMode && !inCommunities && mapFilter && (
         <div role="status" className="absolute start-1/2 top-14 z-20 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-cyan-300/60 bg-slate-900/90 py-1.5 ps-4 pe-1.5 text-xs text-white shadow-lg backdrop-blur rtl:translate-x-1/2 max-md:start-16 max-md:max-w-[calc(100%-5rem)] max-md:translate-x-0 max-md:rtl:translate-x-0 md:top-16">
           <span className="min-w-0 truncate font-semibold">{mapFilter.state === "ok" ? filterLabel(parseFilter(mapFilter.key)!, t, mapFilter.label) : mapFilter.label}</span>
-          {mapFilter.state === "ok" && <span className="shrink-0 text-slate-300">{filterSlugs ? t(filterSlugs.length === 1 ? "{n} building" : "{n} buildings", { n: filterSlugs.length }) : t("no buildings found")}</span>}
+          {mapFilter.state === "ok" && <span className="shrink-0 text-slate-100">{filterSlugs ? t(filterSlugs.length === 1 ? "{n} building" : "{n} buildings", { n: filterSlugs.length }) : t("no buildings found")}</span>}
           <button type="button" onClick={clearFilter} className="shrink-0 rounded-full bg-white/15 px-3 py-1 font-semibold hover:bg-white/25">{t("Clear")}</button>
         </div>
       )}

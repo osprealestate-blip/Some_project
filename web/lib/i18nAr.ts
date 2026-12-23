@@ -2,6 +2,7 @@
  *  The key is the English text used in the code; `{name}` style placeholders must stay as they are.
  *  This is a first pass written for review by a native Arabic speaker before launch. */
 export const AR: Record<string, string> = {
+  "Live counts are being refreshed; reload in a minute.": "يجري تحديث الأرقام الحية؛ أعد التحميل بعد دقيقة.",
   "Selected": "المحدد",
   "No filter selected": "لم يتم اختيار مرشح",
   "Apply": "تطبيق",
