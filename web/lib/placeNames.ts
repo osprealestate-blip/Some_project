@@ -10,7 +10,7 @@ export const GENERIC_PLACE_NAMES: readonly string[] = [
 ];
 
 /** Names that are not a school although the source files them as one (a coding or tuition centre, for example). */
-const NOT_A_SCHOOL = /\b(icademy|kinderopvang|smallsteps|leidsche|driving|medical cent(?:er|re)|enrichment|tuition)\b/i; // the last three: a Dutch childcare row mapped in Dubai by mistake
+const NOT_A_SCHOOL = /\b(icademy|driving|medical cent(?:er|re)|enrichment|tuition)\b/i;
 
 /** Health rows that are never a place you can visit: online services, and schools filed as clinics (listed under Schools). */
 const NOT_HEALTH_WORDS = ["telehealth", "tele-health", "telemedicine", "tele-medicine", "virtual", "online", "e-clinic", "school", "schools"];
@@ -48,7 +48,7 @@ export function isUsablePlace(p: { category: string; name: string; source?: stri
 }
 
 /** Words of the school rule as a Postgres regex (case-insensitive), for SQL. */
-export const NOT_A_SCHOOL_PATTERN = "\\m(icademy|kinderopvang|smallsteps|leidsche|driving|medical cent(er|re)|enrichment|tuition)\\M";
+export const NOT_A_SCHOOL_PATTERN = "\\m(icademy|driving|medical cent(er|re)|enrichment|tuition)\\M";
 
 /** A school row that is not from the KHDA list must say in its name that it is a school. The other sources tag driving
  *  institutes, dormitories and childcare centres as schools. */

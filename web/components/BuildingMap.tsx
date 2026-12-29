@@ -33,6 +33,7 @@ import type { T } from "@/lib/i18n";
 import { tLegend } from "@/lib/i18n";
 import { declutter, type Box } from "@/lib/declutter";
 import MapSidebar from "./MapSidebar";
+import AskMap from "./AskMap";
 import { addTransitLayers, DEFAULT_OVERLAYS, setOverlayVisibility, type Overlays } from "@/lib/transitLayers";
 import { burjParts, isBurjKhalifa } from "@/lib/burj";
 import { addVenueLayers, setVenueVisibility, venueAt, venueCard, VENUES_URL, type Venues } from "@/lib/venueLayer";
@@ -1145,6 +1146,8 @@ export default function BuildingMap({
         : id === "dpi-columns-minor" ? ["<", ["get", "sales"], BUSY_SALES]
         : ["all", ["==", ["get", "approx"], id === "dpi-3d-approx"], ["!", ["boolean", ["get", "landmark"], false]]];
       map.setFilter(id, (base ? ["all", base, show] : show) as FilterSpecification);
+      // Quiet buildings are left out when zoomed far out, but never when they are what was asked for.
+      if (id === "dpi-columns-minor") map.setLayerZoomRange(id, filterSlugs ? 0 : MINOR_FROM_ZOOM, map.getLayer(id)!.maxzoom ?? 24);
     }
     // Zoom to the matches the first time a search is applied.
     if (filterSlugs && raw && lastFit.current !== mapFilter?.key) {
@@ -1155,7 +1158,10 @@ export default function BuildingMap({
         const b = new maplibregl.LngLatBounds();
         pts.forEach((f) => b.extend([f.properties.lng, f.properties.lat]));
         const wide = window.matchMedia("(min-width: 768px)").matches;
-        map.fitBounds(b, { padding: wide ? 80 : { top: 110, bottom: 90, left: 30, right: 30 }, maxZoom: 15, duration: 900 });
+        // A typed question leaves an answer card on screen, so the matches are framed below it (above it on a phone).
+        const asked = mapFilter?.key.startsWith("q:") || mapFilter?.key.startsWith("master:");
+        const padding = wide ? (asked ? { top: 330, bottom: 90, left: 130, right: 80 } : 80) : { top: asked ? 190 : 110, bottom: asked ? 260 : 90, left: asked ? 70 : 30, right: 30 };
+        map.fitBounds(b, { padding, maxZoom: 15, duration: 900 });
       }
     }
     if (!filterSlugs && !mapFilter) lastFit.current = null;
@@ -1727,17 +1733,19 @@ export default function BuildingMap({
           <p className="mt-1.5 text-[11px] text-[#0f2742]/55">{t("Ranked by sales in the last 12 months. Source: Dubai Land Department.")}</p>
         </section>
       )}
-      {cardMode && !inCommunities && mapFilter && (
-        <div role="status" className="absolute start-1/2 top-14 z-20 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-cyan-300/60 bg-slate-900/90 py-1.5 ps-4 pe-1.5 text-xs text-white shadow-lg backdrop-blur rtl:translate-x-1/2 max-md:start-16 max-md:max-w-[calc(100%-5rem)] max-md:translate-x-0 max-md:rtl:translate-x-0 md:top-16">
-          <span className="min-w-0 truncate font-semibold">{mapFilter.state === "ok" ? filterLabel(parseFilter(mapFilter.key)!, t, mapFilter.label) : mapFilter.label}</span>
+      {cardMode && !inCommunities && (
+        <AskMap status={mapFilter && (
+        <div role="status" className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-cyan-300/60 bg-slate-900/90 py-1.5 ps-4 pe-1.5 text-xs text-white shadow-lg backdrop-blur">
+          <span className="min-w-0 truncate font-semibold">{mapFilter.state === "ok" ? filterLabel(parseFilter(mapFilter.key)!, t, mapFilter.label || undefined) : mapFilter.label}</span>
           {mapFilter.state === "ok" && <span className="shrink-0 text-slate-100">{filterSlugs ? t(filterSlugs.length === 1 ? "{n} building" : "{n} buildings", { n: filterSlugs.length }) : t("no buildings found")}</span>}
           <button type="button" onClick={clearFilter} className="shrink-0 rounded-full bg-white/15 px-3 py-1 font-semibold hover:bg-white/25">{t("Clear")}</button>
         </div>
+        )} />
       )}
       {cardMode && !inCommunities && forYou && (
         <ForYouPanel features={raw?.features.map((f) => f.properties) ?? []} currency={currency} periodEnd={raw?.meta?.periodEnd ?? null} onPick={(slug) => select(slug)} onClose={() => setForYou(false)} />
       )}
-      {cardMode && !inCommunities && thinned && !selected && (
+      {cardMode && !inCommunities && thinned && !selected && !filterSlugs && (
         <p role="status" className="pointer-events-none absolute inset-x-0 bottom-[5.25rem] z-10 flex justify-center px-2 md:bottom-[4.5rem]">
           <span className="rounded-full bg-[var(--panel)]/95 px-3 py-1 text-xs text-[var(--muted)] shadow-md backdrop-blur">{t("Showing the busiest buildings (10+ sales). Zoom in to see all.")}</span>
         </p>

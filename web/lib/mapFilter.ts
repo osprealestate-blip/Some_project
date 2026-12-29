@@ -1,3 +1,4 @@
+import { describeConditions, parseConditions } from "./askFilter";
 import { FACILITIES, type FacilityId } from "./facilities";
 import { isKind, KIND_LABEL, type Kind } from "./buildingKind";
 import { makeT, type T } from "./i18n";
@@ -6,7 +7,7 @@ export const USE_FILTERS = ["residential", "commercial", "mixed"] as const;
 export type UseFilter = (typeof USE_FILTERS)[number];
 
 /** A filter on the map, kept in the URL as ?f=near:metro, ?f=dev:Emaar or ?f=area:392 or ?f=master:dubai-marina so a link shares it. */
-export type MapFilter = { type: "near"; value: FacilityId } | { type: "dev"; value: string } | { type: "area"; value: string } | { type: "master"; value: string } | { type: "under"; value: string } | { type: "use"; value: UseFilter } | { type: "kind"; value: Kind };
+export type MapFilter = { type: "near"; value: FacilityId } | { type: "dev"; value: string } | { type: "area"; value: string } | { type: "master"; value: string } | { type: "under"; value: string } | { type: "use"; value: UseFilter } | { type: "kind"; value: Kind } | { type: "q"; value: string };
 
 /** Straight-line radius for "near a ...". Short for things you walk to, longer for a hospital or a school. */
 export const NEAR_RADIUS_M: Record<FacilityId, number> = { metro: 800, hospital: 2000, school: 1500, mall: 1500, park: 800 };
@@ -15,8 +16,9 @@ export function parseFilter(raw: string | null): MapFilter | null {
   if (!raw) return null;
   const i = raw.indexOf(":");
   if (i < 1) return null;
-  const type = raw.slice(0, i), value = raw.slice(i + 1).trim().slice(0, 80);
+  const type = raw.slice(0, i), value = raw.slice(i + 1).trim().slice(0, raw.startsWith("q:") ? 200 : 80);
   if (!value) return null;
+  if (type === "q") return parseConditions(value) ? { type, value } : null; // several conditions at once (lib/askFilter.ts)
   if (type === "near") return FACILITIES.some((f) => f.id === value) ? { type, value: value as FacilityId } : null;
   if (type === "dev") return { type, value };
   if (type === "area") return /^\d{1,4}$/.test(value) ? { type, value } : null;
@@ -38,6 +40,7 @@ export function filterLabel(f: MapFilter, t: T = makeT("en"), area?: string): st
   if (f.type === "use") return t(USE_LABEL[f.value]);
   if (f.type === "kind") return t(KIND_LABEL[f.value]);
   if (f.type === "under") { const v = Number(f.value); return t("Median sale price under AED {n}", { n: v >= 1e6 ? Math.round(v).toLocaleString("en-US") : `${Math.round(v / 1000)}K` }); }
+  if (f.type === "q") return describeConditions(parseConditions(f.value) ?? {}, area);
   return area ?? t("Area");
 }
 export const nearLabel = (kind: FacilityId) => filterLabel({ type: "near", value: kind });

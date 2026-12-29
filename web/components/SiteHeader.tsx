@@ -30,7 +30,7 @@ export default async function SiteHeader() {
         <div className="ms-auto hidden min-w-0 flex-1 items-center justify-end gap-2 md:flex">
           {CURRENCY_SWITCH_ENABLED && <CurrencySwitcher initialCurrency={currency} />}
           <LangSwitch />
-          <div className="w-full min-w-0 max-w-56 lg:max-w-72"><SearchBox variant="quiet" placeholder={t("Search a building or area")} /></div>
+          <div className="w-full min-w-0 max-w-56 lg:max-w-72"><SearchBox variant="quiet" placeholder={t("Search")} /></div>
         </div>
         <div className="ms-auto md:hidden">
           <MobileNav>
