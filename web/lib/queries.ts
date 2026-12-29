@@ -65,6 +65,7 @@ export type BuildingListItem = {
 };
 
 export type Building = {
+  master_community?: string | null;
   id: number;
   slug: string;
   name_en: string;
@@ -217,7 +218,7 @@ export async function buildingBySlug(slug: string): Promise<Building | null> {
             b.match_method, b.match_confidence, b.geom_source, b.building_type,
             b.building_kind, b.building_kind_source, b.building_kind_confidence, b.building_kind_basis,
             ST_X(ST_PointOnSurface(b.geom)) as lng, ST_Y(ST_PointOnSurface(b.geom)) as lat,
-            p.name as project, b.project_id, b.community_id,
+            p.name as project, b.project_id, b.community_id, b.master_community,
             coalesce(c.name_common, c.name_official, b.master_community, 'Dubai') as community,
             coalesce(c.name_official, b.master_community, 'Dubai') as community_official, c.dm_code,
             (select count(*)::int from buildings o where o.project_id = b.project_id) as project_buildings
@@ -357,6 +358,7 @@ export async function nearestFacilities(lng: number, lat: number): Promise<Neare
            from pois o, pt
           where o.active and o.category = k.cat and (k.sub is null or o.subcategory = k.sub)
             and ${usablePoiSql("o", 3, 4, 5)}
+            and not (k.id = 'hospital' and o.name ~* 'pharmacy')
           order by o.geom <-> pt.g limit 1) p`,
     [lng, lat, GENERIC_PLACE_NAMES, NOT_A_HEALTH_PLACE_PATTERN, NOT_A_SCHOOL_PATTERN],
   );
@@ -436,9 +438,11 @@ export async function buildingsNear(kind: string, radiusM: number): Promise<MapG
        cross join lateral (
          select ST_Distance(o.geom::geography, ST_PointOnSurface(b.geom)::geography) as d
            from pois o where o.active and o.category = $1 and ($2::text is null or o.subcategory = $2)
+            and ${usablePoiSql("o", 5, 6, 7)}
+            and not (coalesce($2::text, '') = 'hospital' and o.name ~* 'pharmacy')
           order by o.geom <-> ST_PointOnSurface(b.geom) limit 1) n
       where b.geom is not null and b.match_confidence >= $3 and n.d <= $4`,
-    [k[0], k[1], MIN_CONFIDENCE, radiusM],
+    [k[0], k[1], MIN_CONFIDENCE, radiusM, GENERIC_PLACE_NAMES, NOT_A_HEALTH_PLACE_PATTERN, NOT_A_SCHOOL_PATTERN],
   );
   return { slugs: rows.map((r) => r.slug), distances: Object.fromEntries(rows.map((r) => [r.slug, Math.round(r.d)])) };
 }

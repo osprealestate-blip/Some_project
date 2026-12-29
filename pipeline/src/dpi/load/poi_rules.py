@@ -18,7 +18,7 @@ GENERIC_NAMES = {
     "park", "school", "nursery", "kindergarten", "clinic", "hospital", "medical centre", "medical center", "pharmacy",
     "mall", "shopping mall", "supermarket", "gym", "cafe", "restaurant", "beach", "mosque", "unnamed", "unknown", "n/a",
 }
-NOT_A_SCHOOL = re.compile(r"\b(icademy|kinderopvang|smallsteps|leidsche)\b", re.I)
+NOT_A_SCHOOL = re.compile(r"\b(icademy|kinderopvang|smallsteps|leidsche|driving|medical cent(?:er|re)|enrichment|tuition)\b", re.I)
 # Never a place of care, whatever else the name says: online services.
 NOT_A_HEALTH_PLACE = re.compile(r"\b(telehealth|tele-health|telemedicine|tele-medicine|virtual|online|e-clinic|school|schools)\b", re.I)
 # Shop words ("Gold", "Diamond", "Jewellery") rule a row out only when the name has no word that says it is a place of care:

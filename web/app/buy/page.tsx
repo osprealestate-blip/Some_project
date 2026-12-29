@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getServerCurrency } from "@/lib/currency";
 import { hasDatabase } from "@/lib/db";
-import { launchCommunities } from "@/lib/queries";
+import { launchCards } from "@/lib/launchCards";
 import LaunchAreaCards from "@/components/LaunchAreaCards";
 import { pageMetadata } from "@/lib/seo";
 
@@ -11,7 +11,7 @@ export const metadata = pageMetadata({ title: 'Buy a home', description: 'What a
 async function loadCards() {
   if (!hasDatabase()) return null;
   try {
-    return await launchCommunities();
+    return await launchCards();
   } catch {
     return null;
   }

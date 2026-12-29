@@ -109,6 +109,9 @@ export const AR: Record<string, string> = {
   "Rent": "إيجار",
   "How the figures are made": "كيف نحسب الأرقام",
   "Saved buildings": "المباني المحفوظة",
+  "Contact": "اتصل بنا",
+  "Privacy": "الخصوصية",
+  "Unusually high for a whole area. Check before relying on it.": "مرتفع بشكل غير معتاد لمنطقة كاملة. تحقق قبل الاعتماد عليه.",
   "Estimate based on DLD data. Not a valuation or financial advice.": "تقدير مبني على بيانات دائرة الأراضي والأملاك في دبي. ليس تقييماً ولا نصيحة مالية.",
   "Sales and rents: Dubai Land Department open data (Dubai Pulse). Places: KHDA, DHA and © OpenStreetMap contributors. Community boundaries: Dubai Municipality.": "المبيعات والإيجارات: البيانات المفتوحة لدائرة الأراضي والأملاك في دبي (دبي بالس). الأماكن: هيئة المعرفة والتنمية البشرية وهيئة الصحة بدبي و© مساهمو OpenStreetMap. حدود المجتمعات: بلدية دبي.",
 

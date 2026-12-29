@@ -55,9 +55,9 @@ import {
 import { buildingVerdict } from "@/lib/verdict";
 import { yieldCaution, psfCaution } from "@/lib/yieldCaution";
 import { buildingGrossYield, YIELD_BEDROOM_NOTE } from "@/lib/grossYield";
-import { benchmarkAreaName } from "@/lib/communities";
+import { buildingBenchmark } from "@/lib/benchmark";
 import { SOURCES } from "@/lib/sources";
-import { change, median } from "@/lib/stats";
+import { buildingChange, changeCaution, median } from "@/lib/stats";
 
 const METHOD_TEXT: Record<string, string> = {
   land_number: "DLD sales matched by name, confirmed by the DLD plot number",
@@ -105,7 +105,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
   const unfinished = await isOffPlanOnly(b.id); // every sale in 24 months was off-plan
   const offPlan = noRent && unfinished;
   const offPlanRents = offPlan ? await offPlanRentEstimate(b) : [];
-  const yoy = change(all?.sale_median_psf_12m, all?.sale_median_psf_prev_12m);
+  const yoy = buildingChange(all?.sale_median_psf_12m, all?.sale_median_psf_prev_12m, all?.sale_count_12m);
   // One shared computation (lib/grossYield.ts) for the page, the map card, Compare and Before you sign.
   const midYield = buildingGrossYield(summaries);
   const rentLevel = all?.rent_level ?? series.rentLevel;
@@ -113,9 +113,10 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
   const glanceYield = midYield;
   const communityAll = communityRows.find((r) => r.rooms === -1);
   const yieldNote = offPlan ? null : yieldCaution({ yield: glanceYield, sales: all?.sale_count_12m ?? 0, rents: all?.rent_count_12m ?? 0 });
+  const bench = await buildingBenchmark(b, communityRows);
   const verdict = buildingVerdict({
-    psf: all?.sale_median_psf_12m ?? null, yield: glanceYield, sales: all?.sale_count_12m ?? 0, communityName: benchmarkAreaName(b.community, b.dm_code),
-    communityPsf: communityAll?.sale_median_psf_12m ?? null, communityYield: communityAll?.gross_yield ?? null,
+    psf: all?.sale_median_psf_12m ?? null, yield: glanceYield, sales: all?.sale_count_12m ?? 0, communityName: bench.name,
+    communityPsf: bench.psf, communityYield: bench.yield,
   });
   const placed = b.lng != null && b.lat != null;
   const flags = placementFlags({ placed, offPlan });
@@ -229,7 +230,7 @@ export default async function BuildingDetail({ slug, variant = "page" }: Props) 
       <section id="key-figures" aria-label="Key figures" className={`mt-4 grid grid-cols-2 gap-3 ${panel ? "" : "sm:grid-cols-3 lg:grid-cols-5"}`}>
         <Stat label="Median sale price" value={formatShortPrice(all?.sale_median_price_12m, currency)} note={`${count(all?.sale_count_12m ?? 0)} sales in 12 months`} meaning="Half of the apartments sold here in the last 12 months went for less than this." />
         <Stat term="price-per-sq-ft" label="Median price per sq ft" value={formatPsf(all?.sale_median_psf_12m, currency)} meaning="Price for each square foot, so flats of different sizes can be compared." />
-        <Stat label="Change on a year earlier" value={pct(yoy, 1, true)} note="Median per sq ft" meaning="Compares the last 12 months with the 12 before. It also reflects which flats happened to sell, not only prices." />
+        <Stat label="Change on a year earlier" value={pct(yoy, 1, true)} note={changeCaution(yoy) ?? (yoy == null ? "Needs at least 5 sales" : "Median per sq ft")} meaning="Compares the last 12 months with the 12 before. It also reflects which flats happened to sell, not only prices." />
         {!offPlan && <Stat label={rentLevel === "project" ? "Project median annual rent" : rentLevel === "estimated" ? "Median annual rent (estimated)" : "Median annual rent"} value={formatShortPrice(all?.rent_median_12m, currency)} note={rentLevel === "project" ? (unfinished ? "Off-plan: this is the whole project's rent, not this tower's" : "Whole project (rents are filed per project, not per tower)") : rentLevel === "estimated" ? `Estimated: ${count(all?.rent_count_12m ?? 0)} contracts, some placed by unit size` : `${count(all?.rent_count_12m ?? 0)} contracts`} meaning="Typical yearly rent on contracts registered in the last 12 months." />}
         {!offPlan && <Stat term="gross-yield" label="Gross yield (estimate)" value={pct(midYield)} note={YIELD_BEDROOM_NOTE} meaning="Yearly rent as a share of the price, before service charges and other costs. Not a promised return." />}
       </section>

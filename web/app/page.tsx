@@ -6,11 +6,10 @@ import SearchBox from "@/components/SearchBox";
 import { compactCount, dataAsOf, homeStats } from "@/lib/homeStats";
 import { getT } from "@/lib/lang";
 import { getConversionNote } from "@/config/currency";
-import { LAUNCH_COMMUNITIES } from "@/lib/communities";
 import { getServerCurrency } from "@/lib/currency";
 import { hasDatabase } from "@/lib/db";
 import { day, formatPsf, formatShortPrice, pct } from "@/lib/format";
-import { launchCommunities } from "@/lib/queries";
+import { launchCards } from "@/lib/launchCards";
 import { change } from "@/lib/stats";
 import { SOURCES } from "@/lib/sources";
 
@@ -28,7 +27,7 @@ export const metadata = pageMetadata({
 async function loadCards() {
   if (!hasDatabase()) return null;
   try {
-    return await launchCommunities();
+    return await launchCards();
   } catch {
     return null;
   }
@@ -86,7 +85,6 @@ export default async function Home() {
   const currency = await getServerCurrency();
   const conversionNote = getConversionNote(currency);
   const cards = await loadCards();
-  const byCode = new Map(cards?.map((c) => [c.dm_code, c]));
   const asOf = cards?.find((c) => c.summary)?.summary?.period_end ?? null;
   const jsonLd = { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/", siteUrl()), inLanguage: ["en", "ar"] };
   return (
@@ -147,21 +145,20 @@ export default async function Home() {
           </div>
         ) : (
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            {LAUNCH_COMMUNITIES.map((c) => {
-              const d = byCode.get(c.code);
-              const s = d?.summary;
+            {cards.map((c) => {
+              const s = c.summary;
               const lfl = s?.like_for_like_change ?? null;
               const yoy = lfl ?? change(s?.sale_median_psf_12m, s?.sale_median_psf_prev_12m);
               return (
-                <Link key={c.code} href={`/community/${c.code}`} className="glass glass-lift rounded-3xl p-5">
+                <Link key={c.code} href={c.href} className="glass glass-lift rounded-3xl p-5">
                   <div className="font-medium">{t(c.label)}</div>
-                  <div className="text-xs text-[var(--muted)]">{c.officialName}{c.scope ? " (incl. JBR, Bluewaters, Dubai Harbour)" : ""}</div>
+                  <div className="text-xs text-[var(--muted)]">{c.subtitle}</div>
                   {s ? (
                     <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
                       <div><dt className="text-xs text-[#5b6b80]">{t("Median price")}</dt><dd className="text-xl font-semibold tabular-nums text-[#0f2742]">{formatPsf(s.sale_median_psf_12m, currency)}</dd></div>
                       <div><dt className="text-xs text-[var(--muted)]">{lfl != null ? t("Year on year, same towers") : t("Year on year")}</dt><dd className="tabular-nums">{pct(yoy, 1, true)}</dd></div>
                       <div><dt className="text-xs text-[var(--muted)]">{t("Median rent")}</dt><dd className="tabular-nums">{formatShortPrice(s.rent_median_12m, currency)}/{t("yr")}</dd></div>
-                      <div><dt className="text-xs text-[var(--muted)]">{t("Buildings")}</dt><dd className="tabular-nums">{d?.buildings ?? "–"}</dd></div>
+                      <div><dt className="text-xs text-[var(--muted)]">{t("Buildings")}</dt><dd className="tabular-nums">{c.buildings ?? "–"}</dd></div>
                     </dl>
                   ) : (
                     <p className="mt-3 text-sm text-[var(--muted)]">{t("Limited information available. Figures appear once DLD data is loaded.")}</p>

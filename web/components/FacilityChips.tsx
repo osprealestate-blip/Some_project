@@ -34,7 +34,7 @@ export default function FacilityChips({ facilities, showNames = false, className
             <span className={`min-w-0 text-start leading-tight ${off ? "opacity-50" : ""}`}>
               <span className="block text-[12px] text-[#5b6b80]">{t(facilityLabel(f.id, hit?.name))}</span>
               <span className="block truncate text-[13px] font-semibold tabular-nums text-[var(--fg)]">
-                {hit ? `${hit.approx ? "≈ " : ""}${km(hit.distanceM, t("km"))}` : "–"}
+                {hit ? (mode === "line" ? `${hit.approx ? "≈ " : ""}${km(hit.distanceM, t("km"))}` : t("{d} straight-line", { d: `${hit.approx ? "≈ " : ""}${km(hit.distanceM, t("km"))}` })) : "–"}
               </span>
               {hit && mode !== "line" && (
                 <span className="block truncate text-[11px] font-medium" style={{ color: f.colour }}>

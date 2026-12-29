@@ -10,7 +10,7 @@ export const GENERIC_PLACE_NAMES: readonly string[] = [
 ];
 
 /** Names that are not a school although the source files them as one (a coding or tuition centre, for example). */
-const NOT_A_SCHOOL = /\b(icademy|kinderopvang|smallsteps|leidsche)\b/i; // the last three: a Dutch childcare row mapped in Dubai by mistake
+const NOT_A_SCHOOL = /\b(icademy|kinderopvang|smallsteps|leidsche|driving|medical cent(?:er|re)|enrichment|tuition)\b/i; // the last three: a Dutch childcare row mapped in Dubai by mistake
 
 /** Health rows that are never a place you can visit: online services, and schools filed as clinics (listed under Schools). */
 const NOT_HEALTH_WORDS = ["telehealth", "tele-health", "telemedicine", "tele-medicine", "virtual", "online", "e-clinic", "school", "schools"];
@@ -37,17 +37,24 @@ export function isGenericPlaceName(name: string): boolean {
 }
 
 /** False for a row that should not be listed or counted in the Life Score. */
-export function isUsablePlace(p: { category: string; name: string }): boolean {
+export function isUsablePlace(p: { category: string; name: string; source?: string }): boolean {
   const name = (p.name ?? "").trim();
   if (!name || isGenericPlaceName(name)) return false;
   if (p.category === "school" && NOT_A_SCHOOL.test(name)) return false;
+  if (p.category === "school" && p.source !== undefined && p.source !== "khda" && !A_SCHOOL.test(name)) return false;
   if (NOT_IN_UAE.test(name)) return false;
   if (p.category === "health" && (NOT_A_HEALTH_PLACE.test(name) || (NOT_A_HEALTH_SHOP.test(name) && !A_PLACE_OF_CARE.test(name)))) return false;
   return true;
 }
 
 /** Words of the school rule as a Postgres regex (case-insensitive), for SQL. */
-export const NOT_A_SCHOOL_PATTERN = "\\m(icademy|kinderopvang|smallsteps|leidsche)\\M";
+export const NOT_A_SCHOOL_PATTERN = "\\m(icademy|kinderopvang|smallsteps|leidsche|driving|medical cent(er|re)|enrichment|tuition)\\M";
+
+/** A school row that is not from the KHDA list must say in its name that it is a school. The other sources tag driving
+ *  institutes, dormitories and childcare centres as schools. */
+const SCHOOL_WORDS = ["school", "schools", "academy", "college", "lycee", "lycée", "gymnasium"];
+const SCHOOL_PATTERN = `\\m(${SCHOOL_WORDS.join("|")})\\M|مدرسة`;
+const A_SCHOOL = new RegExp(`(?<![\\p{L}])(${SCHOOL_WORDS.join("|")})(?![\\p{L}])|مدرسة`, "iu");
 
 /** SQL condition for a pois row aliased `alias`, taking the three parameters at the given positions:
  *  generic names (text[]), the health pattern and the school pattern. */
@@ -57,5 +64,6 @@ export function usablePoiSql(alias: string, generic: number, health: number, sch
     and not (${a}.category = 'health' and ${a}.name ~* $${health})
     and not (${a}.category = 'health' and ${a}.name ~* '${SHOP_PATTERN}' and not ${a}.name ~* '${CARE_PATTERN}')
     and not ${a}.name ~* '${NOT_IN_UAE_PATTERN}'
-    and not (${a}.category = 'school' and ${a}.name ~* $${school}))`;
+    and not (${a}.category = 'school' and ${a}.name ~* $${school})
+    and not (${a}.category = 'school' and ${a}.source is distinct from 'khda' and not ${a}.name ~* '${SCHOOL_PATTERN}'))`;
 }

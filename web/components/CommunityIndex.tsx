@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { DEFAULT_CURRENCY, type Currency } from "@/config/currency";
 import { count, formatMoneyShort, formatPsf, pct } from "@/lib/format";
 import { filterIndex, masterNameAr, sortIndex, type IndexRow, type IndexSort } from "@/lib/masterCommunities";
+import { areaYieldCaution } from "@/lib/yieldCaution";
 import { useLang, useT } from "./LangProvider";
 import { SoapBubbleToggle } from "./soap-bubble";
 
@@ -62,6 +63,7 @@ export default function CommunityIndex({ rows, currency = DEFAULT_CURRENCY, figu
                       <div><dt className="text-[11px] text-[var(--muted)]">{t("Per sq ft")}</dt><dd className="tabular-nums">{formatPsf(r.psf, currency)}</dd></div>
                       <div><dt className="text-[11px] text-[var(--muted)]">{t("Rent / yr")}</dt><dd className="tabular-nums">{formatMoneyShort(r.rent, currency)}</dd></div>
                       <div><dt className="text-[11px] text-[var(--muted)]">{t("Gross yield")}</dt><dd className="tabular-nums">{pct(r.yield)}</dd></div>
+                      {areaYieldCaution(r.yield) && <dd className="col-span-3 whitespace-normal text-xs text-amber-700">{t(areaYieldCaution(r.yield)!)}</dd>}
                     </dl>
                   ) : (
                     <p className="mt-3 text-sm text-[var(--muted)]">

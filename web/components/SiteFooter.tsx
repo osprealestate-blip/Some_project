@@ -18,7 +18,7 @@ export default async function SiteFooter() {
         </p>
         <p>
           {t("Sales and rents: Dubai Land Department open data (Dubai Pulse). Places: KHDA, DHA and © OpenStreetMap contributors. Community boundaries: Dubai Municipality.")}{" "}
-          <Link className="underline" href="/how-it-works">{t("How the figures are made")}</Link> · <Link className="underline" href="/favourites">{t("Saved buildings")}</Link>
+          <Link className="underline" href="/how-it-works">{t("How the figures are made")}</Link> · <Link className="underline" href="/favourites">{t("Saved buildings")}</Link> · <Link className="underline" href="/contact">{t("Contact")}</Link> · <Link className="underline" href="/privacy">{t("Privacy")}</Link>
         </p>
       </div>
     </footer>

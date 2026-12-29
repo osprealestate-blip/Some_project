@@ -4,10 +4,10 @@ import {
   buildingBySlug, buildingSummaries, communitySummaries, dataFreshness, nearbyPlaces, nearestFacilities, recentSales, siblingBuildings,
   type Place, type RecentSale, type Summary,
 } from "./queries";
-import { change, median } from "./stats";
+import { buildingChange, median } from "./stats";
 import { yieldCaution, psfCaution } from "./yieldCaution";
 import { buildingGrossYield } from "./grossYield";
-import { benchmarkAreaName } from "./communities";
+import { buildingBenchmark } from "./benchmark";
 import { makeT, type Lang } from "./i18n";
 import { routingConfig } from "./routing";
 import { buildingVerdict, type Verdict } from "./verdict";
@@ -54,10 +54,10 @@ export async function buildingCard(slug: string, lang: Lang = "en"): Promise<Car
   ]);
   const all = rows.find((r) => r.rooms === -1);
   const bYield = buildingGrossYield(rows);
-  const cAll = comm.find((r) => r.rooms === -1);
+  const bench = await buildingBenchmark(b, comm);
   const verdict = buildingVerdict({
     psf: all?.sale_median_psf_12m ?? null, yield: bYield, sales: all?.sale_count_12m ?? 0,
-    communityName: benchmarkAreaName(b.community, b.dm_code), communityPsf: cAll?.sale_median_psf_12m ?? null, communityYield: cAll?.gross_yield ?? null,
+    communityName: bench.name, communityPsf: bench.psf, communityYield: bench.yield,
   }, makeT(lang));
   return {
     slug: b.slug, name: b.name_en, community: b.community, dmCode: b.dm_code, project: b.project, floors: b.floors, units: b.unit_count,
@@ -65,10 +65,10 @@ export async function buildingCard(slug: string, lang: Lang = "en"): Promise<Car
     periodEnd: all?.period_end ?? fresh.period_end,
     summary: {
       psf: all?.sale_median_psf_12m ?? null, price: all?.sale_median_price_12m ?? null, rent: all?.rent_median_12m ?? null,
-      rentLevel: all?.rent_level ?? null, yield: bYield, change: change(all?.sale_median_psf_12m, all?.sale_median_psf_prev_12m),
+      rentLevel: all?.rent_level ?? null, yield: bYield, change: buildingChange(all?.sale_median_psf_12m, all?.sale_median_psf_prev_12m, all?.sale_count_12m),
       sales: all?.sale_count_12m ?? 0, rentCount: all?.rent_count_12m ?? 0,
     },
-    rows, verdict, areaLabel: benchmarkAreaName(b.community, b.dm_code), psfNote: psfCaution(all?.sale_median_psf_12m), yieldNote: yieldCaution({ yield: bYield, sales: all?.sale_count_12m ?? 0, rents: all?.rent_count_12m ?? 0 }), benchmark: { psf: cAll?.sale_median_psf_12m ?? null, yield: cAll?.gross_yield ?? null }, facilities, places, sales, siblings,
+    rows, verdict, areaLabel: bench.name, psfNote: psfCaution(all?.sale_median_psf_12m), yieldNote: yieldCaution({ yield: bYield, sales: all?.sale_count_12m ?? 0, rents: all?.rent_count_12m ?? 0 }), benchmark: { psf: bench.psf, yield: bench.yield }, facilities, places, sales, siblings,
     routing: routingConfig().enabled,
   };
 }

@@ -221,3 +221,24 @@ export async function masterAreaRows(): Promise<MasterAreaDbRow[]> {
     [MIN_CONFIDENCE, [...UNBUILT_OFFICIAL_AREAS]],
   );
 }
+
+export type MasterFigures = { summary: CommunitySummary; yield: number | null; buildings: number };
+
+/** A master community's own 12-month figures (all bedroom types), with the same yield rule as the Communities list.
+ *  null where the community has no figures or the tables are not there yet. */
+export async function masterFigures(name: string): Promise<MasterFigures | null> {
+  try {
+    const summary = await one<CommunitySummary>(`select ${SUMMARY_COLS} from master_community_summary where master_community = $1 and rooms = -1`, [name]);
+    if (!summary) return null;
+    const extra = await one<{ y: number | null; n: number }>(
+      `select (select percentile_cont(0.5) within group (order by gross_yield) from master_community_summary
+                where master_community = $1 and rooms >= 0 and rent_median_12m is not null and gross_yield is not null) as y,
+              (select count(*)::int from buildings where master_community = $1 and match_confidence >= $2) as n`,
+      [name, MIN_CONFIDENCE],
+    );
+    return { summary, yield: extra?.y ?? null, buildings: extra?.n ?? 0 };
+  } catch (e) {
+    if (!missing(e)) throw e;
+    return null;
+  }
+}

@@ -1533,7 +1533,7 @@ export default function BuildingMap({
         lab.style.setProperty("--c", kind.colour);
         // No route (routing is off, still loading, or none was found): the label sits under the place's pin and says what is
         // known, the straight-line distance. It never shows minutes it does not have.
-        lab.textContent = r ? `${kindLabel} ${minutesLabel(r.minutes, routeMode, tt)} · ${kmu(r.distanceM)}`
+        lab.textContent = r ? `${kindLabel} ${timing}`
           : routingOn && routes[f.id] === null ? `${kindLabel} · ${tt("no route found")} · ${straight}`
           : `${kindLabel} · ${straight}`;
         const baseOffset: [number, number] = r ? [0, 0] : [0, 18];
@@ -1545,6 +1545,9 @@ export default function BuildingMap({
       // Pins and labels that fall on top of each other on a small screen are moved apart (labels only; pins stay on their place).
       const spread = () => {
         const obstacles: Box[] = pinItems.map(({ lngLat }) => { const p = map.project(lngLat); return { x: p.x - 15, y: p.y - 15, w: 30, h: 30 }; });
+        // The selected tower itself (its foot and most of its height on screen), so no label sits on top of it.
+        const foot = map.project([from.lng, from.lat]);
+        obstacles.push({ x: foot.x - 28, y: foot.y - 130, w: 56, h: 150 });
         const boxes: Box[] = labelItems.map(({ marker, el, base, top }) => {
           const p = map.project(marker.getLngLat()); const w = el.offsetWidth, h = el.offsetHeight;
           return { x: p.x - w / 2, y: top ? p.y + base[1] : p.y - h / 2, w, h };

@@ -32,3 +32,16 @@ export function change(now: number | null | undefined, before: number | null | u
   if (now == null || before == null || before === 0) return null;
   return now / before - 1;
 }
+
+/** A building's yearly change is shown only with this many sales in the latest 12 months. Below it, one unusual sale
+ *  can read as a swing of several hundred percent. */
+export const MIN_SALES_FOR_CHANGE = 5;
+export const LARGE_CHANGE = 0.3;
+
+export function buildingChange(now: number | null | undefined, before: number | null | undefined, sales: number | null | undefined): number | null {
+  return (sales ?? 0) >= MIN_SALES_FOR_CHANGE ? change(now, before) : null;
+}
+
+export function changeCaution(c: number | null | undefined): string | null {
+  return c != null && Math.abs(c) > LARGE_CHANGE ? "Large change. It may reflect a different mix of flats sold, not only prices." : null;
+}

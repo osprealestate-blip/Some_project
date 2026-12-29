@@ -11,6 +11,7 @@ import { ROUTE_MODES, type RouteMode } from "@/lib/routing";
 import { dataConfidence } from "@/lib/confidence";
 import { lifeScore } from "@/lib/lifeScore";
 import { isUsablePlace } from "@/lib/placeNames";
+import { changeCaution } from "@/lib/stats";
 import { count, day, formatMoney, formatPsf, formatShortPrice, pct, roomsLabel, sqft } from "@/lib/format";
 import type { MapBuildingProps } from "@/lib/mapMetrics";
 import { DISCLAIMER, SOURCES } from "@/lib/sources";
@@ -353,7 +354,7 @@ export default function BuildingCard({ slug, view, currency, features, onClose, 
               <Tile label="Median sale price" value={formatShortPrice(data.summary.price, currency)} />
               <Tile label="Gross yield (estimate)" value={pct(data.summary.yield)} note="Median across bedroom types" />
               <Tile label={data.summary.rentLevel === "project" ? "Annual rent (whole project)" : "Median annual rent"} value={formatShortPrice(data.summary.rent, currency)} note={t("{n} contracts", { n: count(data.summary.rentCount) })} />
-              <Tile label="Change on a year earlier" value={pct(data.summary.change, 1, true)} note="Median per sq ft" />
+              <Tile label="Change on a year earlier" value={pct(data.summary.change, 1, true)} note={changeCaution(data.summary.change) ?? (data.summary.change == null ? "Needs at least 5 sales" : "Median per sq ft")} />
               <Tile label="Sales, 12 months" value={count(data.summary.sales)} />
             </div>
             {data.yieldNote && <p role="note" className="rounded-md border border-amber-300/40 bg-amber-300/10 px-3 py-2 text-xs leading-snug">{t(data.yieldNote)}</p>}

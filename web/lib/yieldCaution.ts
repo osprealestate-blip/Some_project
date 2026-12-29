@@ -27,3 +27,9 @@ export function psfCaution(psf: number | null | undefined): string | null {
   if (psf == null || psf < HIGH_PSF) return null;
   return "Very high price per sq ft for Dubai. Check the sales behind it (unit sizes and types) before comparing it with other buildings.";
 }
+
+/** Whole communities usually sit well under 10% gross, so from there an area yield gets a note (a building needs 12%). */
+export const HIGH_AREA_YIELD = 0.1;
+export function areaYieldCaution(y: number | null | undefined): string | null {
+  return y != null && y >= HIGH_AREA_YIELD ? "Unusually high for a whole area. Check before relying on it." : null;
+}
