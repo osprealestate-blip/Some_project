@@ -47,7 +47,7 @@ Why people pick us over others:
 8. **Repos.** Commit only to `Some_project`. `osp-crm` is read-only reference.
 
 ## Do not build
-AI forecasts or price predictions, an opaque score, listing feeds or scraped asking prices, a free-text
+AI forecasts or price predictions, an opaque score, listing feeds or scraped asking prices,
 a free-text chatbot that writes its own answers (the map's ask box only picks fixed moves and shows our figures,
 approved 29 Dec 2026), user accounts, unit-level data, short-term rental data, demographics, school rankings of our own.
 
