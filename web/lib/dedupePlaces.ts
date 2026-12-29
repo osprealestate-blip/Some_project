@@ -12,10 +12,19 @@ export function nameKey(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g, " ").replace(/^the /, "").trim();
 }
 
+/** Words that do not tell two schools or malls apart: "Victory Heights Primary School" and "Victory Heights School - Dubai"
+ *  are one place. Same list as the pipeline (poi_rules.core_key). */
+const FILLER = new Set(["school", "schools", "primary", "secondary", "nursery", "the", "international", "llc", "l", "c", "fz", "fze", "branch"]);
+export function coreKey(name: string): string {
+  let words = nameKey(name).split(" ").filter(Boolean);
+  if (words.length > 1 && words[words.length - 1] === "dubai") words = words.slice(0, -1);
+  return words.filter((w) => !FILLER.has(w)).join(" ");
+}
+
 export function dedupePlaces<T extends P>(places: T[]): T[] {
   const nearest = new Map<string, T>();
   const keyOf = (p: T) => {
-    const k = nameKey(p.name);
+    const k = ONE_PER_NAME.has(p.category === "school" ? "school" : p.subcategory ?? "") ? coreKey(p.name) || nameKey(p.name) : nameKey(p.name);
     const kind = p.category === "school" ? "school" : p.subcategory ?? "";
     return ONE_PER_NAME.has(kind) ? `one|${kind}|${k}` : `at|${k}|${Math.round(p.distance_m / 10)}`;
   };

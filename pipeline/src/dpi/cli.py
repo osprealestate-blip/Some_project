@@ -102,6 +102,7 @@ def main(argv: list[str] | None = None) -> int:
     cp.add_argument("--apply", action="store_true")
     tn = sub.add_parser("tidy-names", help="Fix display names like 'Tfg', 'Wharf Ii', 'springs-phase-2' (dry run unless --apply)")
     tn.add_argument("--apply", action="store_true")
+    tn.add_argument("--undo", action="store_true", help="put back the original names saved by an earlier --apply (dry run unless --apply)")
     lm = sub.add_parser("fetch-landmarks",
                         help="Well-known venues from OpenStreetMap, written to the map's landmarks file (no database needed)")
     lm.add_argument("--osm-json", type=Path, help="use a saved Overpass answer instead of downloading")
@@ -364,10 +365,10 @@ def main(argv: list[str] | None = None) -> int:
             print(poi_rules.clean(conn, apply=args.apply))
     elif args.cmd == "tidy-names":
         from dpi.db import connect
-        from dpi.tidy_names import run
+        from dpi.tidy_names import run, undo
 
         with connect() as conn:
-            print(run(conn, apply=args.apply))
+            print((undo if args.undo else run)(conn, apply=args.apply))
     elif args.cmd == "fetch-landmarks":
         import json
 

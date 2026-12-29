@@ -150,11 +150,11 @@ export default function MonthlyCostCalculator({
             <div className="flex justify-between gap-2"><dt className="text-[var(--muted)]"><Term id="service-charge" /></dt><dd className="text-end tabular-nums">{money(res.monthlyServiceCharge)}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-[var(--muted)]">Utilities (DEWA and cooling)</dt><dd className="text-end tabular-nums">{money(res.monthlyUtilities)}</dd></div>
             <div className="flex justify-between gap-2 border-t border-[var(--border)] pt-2">
-              <dt className="font-medium">Net yield (estimate, after service charge only)</dt>
+              <dt className="font-medium">Net yield, {row ? roomsLabel(row.rooms).toLowerCase() : "this type"} (estimate, after service charge only)</dt>
               <dd className="text-end font-semibold tabular-nums">{res.netYield != null ? pct(res.netYield) : "–"}</dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="font-medium">Net yield after empty time and upkeep (estimate)</dt>
+              <dt className="font-medium">Net yield, {row ? roomsLabel(row.rooms).toLowerCase() : "this type"}, after empty time and upkeep (estimate)</dt>
               <dd className="text-end font-semibold tabular-nums">{res.netYieldAllCosts != null ? pct(res.netYieldAllCosts) : "–"}</dd>
             </div>
             <div className="flex justify-between gap-2">
@@ -166,6 +166,9 @@ export default function MonthlyCostCalculator({
             {res.netYield != null && row?.rent_median_12m != null
               ? <>Median {roomsLabel(row.rooms).toLowerCase()} rent {money(row.rent_median_12m)} a year, less service charge, divided by the price. {rentNote}</>
               : "No recent rent contracts for this bedroom type, so no yield."}
+          </p>
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            This is the yield for {row ? roomsLabel(row.rooms).toLowerCase() : "the bedroom type you picked"} only. The “Before you sign” block shows the median across bedroom types, so the two can differ; pick another type above to compare.
           </p>
 
           {scenarios && (
