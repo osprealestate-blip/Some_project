@@ -103,11 +103,13 @@ body { background: linear-gradient(180deg, var(--page-from), var(--page-to)) fix
 /* Search: pill field with a smooth expansion on focus, navy text, a placeholder that stays readable. */
 .search-pill {
   width: 100%; min-height: 56px; border-radius: 999px; padding-inline: 52px 20px; font-size: 1rem; color: var(--ink);
-  background: rgb(255 255 255 / 0.96); border: 1px solid rgb(255 255 255 / 0.9); outline: none;
-  box-shadow: inset 0 1px 0 #fff, 0 10px 30px rgb(6 24 46 / 0.28);
+  background: rgb(255 255 255 / 0.74); border: 1px solid rgb(255 255 255 / 0.75); outline: none;
+  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 30px rgb(6 24 46 / 0.28);
   transition: box-shadow var(--ease-sheet), transform var(--ease-sheet);
 }
-.search-pill::placeholder { color: var(--ink-muted); opacity: 1; }
+.search-pill::placeholder { color: #2c4560; opacity: 1; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .search-pill { background: rgb(255 255 255 / 0.95); } }
 .search-pill:focus { box-shadow: 0 0 0 3px var(--brand-cyan), 0 14px 38px rgb(6 24 46 / 0.34); transform: scale(1.012); }
 .search-pill-quiet { min-height: 44px; font-size: 0.875rem; box-shadow: 0 1px 0 #fff inset, 0 2px 8px rgb(15 39 66 / 0.1); border-color: rgb(15 39 66 / 0.14); }
 .search-pill-quiet:focus { transform: none; box-shadow: 0 0 0 2px var(--brand-teal); }
@@ -238,8 +240,9 @@ html:not([data-view="advanced"]) .adv-only { display: none; }
 .dpi-tab-in { animation: dpi-tab 0.2s ease; }
 
 /* Arabic: a font stack that carries Arabic letters everywhere, and charts keep left-to-right time and number order. */
-html[lang="ar"] body { font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, sans-serif; }
-html[lang="ar"] [dir="ltr"] { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+/* The symbol fonts at the end keep the close, info, star and arrow marks from turning into empty boxes in Arabic. */
+html[lang="ar"] body { font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", "Noto Sans Symbols 2", "Noto Sans Math", sans-serif; }
+html[lang="ar"] [dir="ltr"] { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", sans-serif; }
 
 @media (max-width: 767px) { html[data-filter-open] [data-map-legend], html[data-filter-open] [data-map-legend-chip] { display: none; } }
 
@@ -309,3 +312,20 @@ main [id] { scroll-margin-top: 9.5rem; }
 
 /* Focus on dark glass and over the hero photo: a cyan ring that holds contrast on navy. */
 .glass-dark :focus-visible, [data-hero] :focus-visible { outline: 3px solid var(--brand-cyan); outline-offset: 2px; }
+
+/* Name tag on the selected tower. Solid enough to read over any basemap, with a cyan ring that matches the tower outline. */
+.dpi-selected-tag {
+  max-width: 220px; padding: 6px 12px; border-radius: 999px; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 13px; font-weight: 700; color: #0f2742; background: rgb(255 255 255 / 0.94); border: 2px solid var(--brand-cyan, #22d3ee);
+  box-shadow: 0 6px 20px rgb(15 39 66 / 0.25); z-index: 3;
+}
+
+/* Readability floor: nothing the visitor has to read is smaller than 12px, and focus is always visible. Phone controls are 44px tall. */
+[class*="text-[10px]"], [class*="text-[10.5px]"], [class*="text-[11px]"] { font-size: 12px !important; line-height: 1.35; }
+.dpi-area-label, .dpi-dist { font-size: 12px; }
+:focus-visible { outline-width: 3px; }
+@media (max-width: 767px) {
+  button, [role="button"], a.btn-cta, .chip-glass, summary { min-height: 44px; }
+  .maplibregl-ctrl-group button { min-height: 0; }
+  .dpi-pin, .dpi-pin * { min-height: 0; }
+}

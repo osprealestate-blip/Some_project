@@ -1,3 +1,4 @@
+import { areaYieldCaution } from "@/lib/yieldCaution";
 import Link from "next/link";
 import ClusterList from "./ClusterList";
 import DataBadge from "./DataBadge";
@@ -123,7 +124,7 @@ export default async function MasterCommunityPage({ name }: { name: string }) {
               <Stat label={t("Change on a year earlier")} value={pct(plainYoy, 1, true)} note={t("Median per sq ft")} />
             )}
             <Stat label={t("Median annual rent")} value={formatMoneyShort(all.rent_median_12m, currency)} note={t("{n} contracts, all bedroom types", { n: count(all.rent_count_12m) })} />
-            <Stat term={lang === "en" ? "gross-yield" : undefined} label={t("Gross yield (estimate)")} value={pct(midYield)} note={t("Median across bedroom types")} />
+            <Stat term={lang === "en" ? "gross-yield" : undefined} label={t("Gross yield (estimate)")} value={pct(midYield)} note={t(areaYieldCaution(midYield) ?? "Median across bedroom types")} />
           </section>
           {conversionNote && <p className="mt-2 text-xs text-[var(--muted)]">{conversionNote}</p>}
           <SourceNote t={t} source={`${SOURCES.dldSales}; ${SOURCES.dldRents}`} date={all.period_end} estimate>

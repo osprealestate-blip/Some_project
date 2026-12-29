@@ -1,7 +1,7 @@
 /** Compare page logic: reading the ?ids= list and turning building figures into table rows.
  *  No winner is ever picked: rows show the figures side by side and nothing is ranked or highlighted. */
 import type { Building, RentLevel, Summary } from "./queries";
-import { change } from "./stats";
+import { buildingChange } from "./stats";
 import { buildingGrossYield } from "./grossYield";
 
 export const MAX_COMPARE = 4;
@@ -59,7 +59,7 @@ export function figuresFor({ building: b, summaries }: CompareItem): CompareFigu
     units: b.unit_count,
     sales12m: all?.sale_count_12m ?? null,
     psf: all?.sale_median_psf_12m ?? null,
-    psfChange: change(all?.sale_median_psf_12m, all?.sale_median_psf_prev_12m),
+    psfChange: buildingChange(all?.sale_median_psf_12m, all?.sale_median_psf_prev_12m, all?.sale_count_12m),
     medianPrice: all?.sale_median_price_12m ?? null,
     rent: all?.rent_median_12m ?? null,
     rentLevel: all?.rent_level ?? null,

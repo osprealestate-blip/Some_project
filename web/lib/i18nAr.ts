@@ -2,6 +2,7 @@
  *  The key is the English text used in the code; `{name}` style placeholders must stay as they are.
  *  This is a first pass written for review by a native Arabic speaker before launch. */
 export const AR: Record<string, string> = {
+  "Live counts are being refreshed; reload in a minute.": "يجري تحديث الأرقام الحية؛ أعد التحميل بعد دقيقة.",
   "Selected": "المحدد",
   "No filter selected": "لم يتم اختيار مرشح",
   "Apply": "تطبيق",
@@ -108,6 +109,15 @@ export const AR: Record<string, string> = {
   "Rent": "إيجار",
   "How the figures are made": "كيف نحسب الأرقام",
   "Saved buildings": "المباني المحفوظة",
+  "Contact": "اتصل بنا",
+  "Ask about a building or area": "اسأل عن مبنى أو منطقة",
+  "Ask": "اسأل",
+  "Answer": "الإجابة",
+  "Undo": "تراجع",
+  "Too many questions. Try again in a minute.": "أسئلة كثيرة. حاول مرة أخرى بعد دقيقة.",
+  "That did not work. Try again.": "لم ينجح ذلك. حاول مرة أخرى.",
+  "Privacy": "الخصوصية",
+  "Unusually high for a whole area. Check before relying on it.": "مرتفع بشكل غير معتاد لمنطقة كاملة. تحقق قبل الاعتماد عليه.",
   "Estimate based on DLD data. Not a valuation or financial advice.": "تقدير مبني على بيانات دائرة الأراضي والأملاك في دبي. ليس تقييماً ولا نصيحة مالية.",
   "Sales and rents: Dubai Land Department open data (Dubai Pulse). Places: KHDA, DHA and © OpenStreetMap contributors. Community boundaries: Dubai Municipality.": "المبيعات والإيجارات: البيانات المفتوحة لدائرة الأراضي والأملاك في دبي (دبي بالس). الأماكن: هيئة المعرفة والتنمية البشرية وهيئة الصحة بدبي و© مساهمو OpenStreetMap. حدود المجتمعات: بلدية دبي.",
 
@@ -380,6 +390,7 @@ export const AR: Record<string, string> = {
   "approximate position": "موقع تقريبي",
   "Metro": "مترو",
   "Hospital": "مستشفى",
+  "Medical centre": "مركز طبي",
   "School": "مدرسة",
   "Mall": "مركز تسوق",
   "Park": "حديقة",
@@ -505,6 +516,7 @@ export const AR: Record<string, string> = {
   "Close comparison": "إغلاق المقارنة",
   "Some figures could not be loaded.": "تعذّر تحميل بعض الأرقام.",
   "Nearest metro": "أقرب مترو",
+  "Nearest hospital or medical centre": "أقرب مستشفى أو مركز طبي",
   "Nearest hospital": "أقرب مستشفى",
   "Nearest school": "أقرب مدرسة",
   "Distances are straight-line.": "المسافات بخط مستقيم.",

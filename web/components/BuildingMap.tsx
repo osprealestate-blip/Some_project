@@ -26,12 +26,14 @@ const ForYouPanel = dynamic(() => import("./ForYouPanel"));
 const CompareTray = dynamic(() => import("./CompareTray"));
 const BuildingCard = dynamic(() => import("./BuildingCard"));
 const CommunityCard = dynamic(() => import("./CommunityCard"));
-import { FACILITIES, iconSvg, km, type FacilityId, type NearestFacility } from "@/lib/facilities";
+import { islandLabelFilters } from "@/lib/hideIslandLabels";
+import { FACILITIES, facilityLabel, iconSvg, km, type FacilityId, type NearestFacility } from "@/lib/facilities";
 import { useLang, useT } from "./LangProvider";
 import type { T } from "@/lib/i18n";
 import { tLegend } from "@/lib/i18n";
 import { declutter, type Box } from "@/lib/declutter";
 import MapSidebar from "./MapSidebar";
+import AskMap from "./AskMap";
 import { addTransitLayers, DEFAULT_OVERLAYS, setOverlayVisibility, type Overlays } from "@/lib/transitLayers";
 import { burjParts, isBurjKhalifa } from "@/lib/burj";
 import { addVenueLayers, setVenueVisibility, venueAt, venueCard, VENUES_URL, type Venues } from "@/lib/venueLayer";
@@ -903,9 +905,34 @@ export default function BuildingMap({
       // Community view names every community from a little further out, and keeps them while zoomed in; the picked one is always named.
       for (const { p, el } of items) el.style.display = (communities ? p.slug === communitySlug || (z >= p.labelZoom - 1 && z < 17.5) : z >= p.labelZoom && z < 15.5) ? "" : "none";
     };
-    sync();
-    map.on("zoom", sync);
-    return () => { map.off("zoom", sync); areaPopup.remove(); items.forEach((i) => i.marker.remove()); };
+    // Area names step aside for anything more important drawn over them: the docked sheet, the selected tower's tag, the nearby pins
+    // and their labels, the zoom tools, and each other (the broader area, shown from further out, wins).
+    const ranked = [...items].sort((a, b) => a.p.labelZoom - b.p.labelZoom);
+    const hit = (a: DOMRect, b: DOMRect) => a.left < b.right + 4 && a.right > b.left - 4 && a.top < b.bottom + 4 && a.bottom > b.top - 4;
+    const declutter = () => {
+      const root = map.getContainer().closest("main") ?? document;
+      const fixed = [...root.querySelectorAll<HTMLElement>("[role=dialog], .dpi-selected-tag, .dpi-dist, .dpi-pin, .maplibregl-ctrl-group, [data-map-legend], [data-map-legend-chip], [data-colour-bar]")]
+        .map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+      const kept: DOMRect[] = [];
+      for (const { p, el } of ranked) {
+        if (el.style.display === "none") continue;
+        el.style.visibility = "";
+        const r = el.getBoundingClientRect();
+        const keep = !(p.slug === communitySlug && communities) && (fixed.some((f) => hit(r, f)) || kept.some((k) => hit(r, k)));
+        if (keep) el.style.visibility = "hidden"; else kept.push(r);
+      }
+    };
+    let raf = 0;
+    const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(declutter); };
+    const sync2 = () => { sync(); later(); };
+    sync2();
+    map.on("zoom", sync2);
+    map.on("moveend", later);
+    map.on("idle", later);
+    const mo = new MutationObserver(later);
+    mo.observe(map.getCanvasContainer(), { childList: true });
+    const t1 = setTimeout(later, 600), t2 = setTimeout(later, 2200);
+    return () => { map.off("zoom", sync2); map.off("moveend", later); map.off("idle", later); mo.disconnect(); clearTimeout(t1); clearTimeout(t2); cancelAnimationFrame(raf); areaPopup.remove(); items.forEach((i) => i.marker.remove()); };
   }, [ready, areas, lang, mode, communitySlug]);
 
   // 3. Our layers on the current style: grey 3D city, launch outlines, coloured buildings.
@@ -956,6 +983,10 @@ export default function BuildingMap({
         },
       });
       tileSourceRef.current = tileSource;
+      // The basemap labels each islet of The World with a city or country name ("Johannesburg"); hide those labels.
+      for (const { id, filter } of islandLabelFilters(map.getStyle().layers as Parameters<typeof islandLabelFilters>[0])) {
+        try { map.setFilter(id, filter as never); } catch { /* a style without this layer */ }
+      }
       // Metro and highway overlays (off until switched on in the map settings), drawn under the buildings.
       if (tileSource) addTransitLayers(map, tileSource, "base-3d", live.current.overlays);
       // The building under the pointer, when it is one of ours-without-figures: drawn again, taller, in a highlight colour.
@@ -1115,6 +1146,8 @@ export default function BuildingMap({
         : id === "dpi-columns-minor" ? ["<", ["get", "sales"], BUSY_SALES]
         : ["all", ["==", ["get", "approx"], id === "dpi-3d-approx"], ["!", ["boolean", ["get", "landmark"], false]]];
       map.setFilter(id, (base ? ["all", base, show] : show) as FilterSpecification);
+      // Quiet buildings are left out when zoomed far out, but never when they are what was asked for.
+      if (id === "dpi-columns-minor") map.setLayerZoomRange(id, filterSlugs ? 0 : MINOR_FROM_ZOOM, map.getLayer(id)!.maxzoom ?? 24);
     }
     // Zoom to the matches the first time a search is applied.
     if (filterSlugs && raw && lastFit.current !== mapFilter?.key) {
@@ -1125,7 +1158,10 @@ export default function BuildingMap({
         const b = new maplibregl.LngLatBounds();
         pts.forEach((f) => b.extend([f.properties.lng, f.properties.lat]));
         const wide = window.matchMedia("(min-width: 768px)").matches;
-        map.fitBounds(b, { padding: wide ? 80 : { top: 110, bottom: 90, left: 30, right: 30 }, maxZoom: 15, duration: 900 });
+        // A typed question leaves an answer card on screen, so the matches are framed below it (above it on a phone).
+        const asked = mapFilter?.key.startsWith("q:") || mapFilter?.key.startsWith("master:");
+        const padding = wide ? (asked ? { top: 330, bottom: 90, left: 130, right: 80 } : 80) : { top: asked ? 190 : 110, bottom: asked ? 260 : 90, left: asked ? 70 : 30, right: 30 };
+        map.fitBounds(b, { padding, maxZoom: 15, duration: 900 });
       }
     }
     if (!filterSlugs && !mapFilter) lastFit.current = null;
@@ -1290,6 +1326,56 @@ export default function BuildingMap({
     return () => document.documentElement.removeAttribute(SELECTED_ATTR);
   }, [cardMode, selected, cardHidden]);
 
+  // A name tag on the selected tower, so it is obvious which building the sheet and the nearby pins belong to.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!cardMode || !map || !styleGen || mode !== "buildings") return;
+    const f = selected && raw ? raw.features.find((x) => x.properties.slug === selected) : null;
+    if (!f) return;
+    const lngLat: [number, number] = [f.properties.lng, f.properties.lat];
+    const label = String((f.properties as { name?: string }).name ?? selected);
+    // Four spots round the tower; the tag takes the first one that does not sit on a nearby pin or its label.
+    const spots: { anchor: "bottom-right" | "bottom-left" | "bottom" | "top"; offset: [number, number] }[] = [
+      { anchor: "bottom-right", offset: [-14, -26] }, { anchor: "bottom-left", offset: [14, -26] },
+      { anchor: "bottom", offset: [0, -40] }, { anchor: "top", offset: [0, 34] },
+    ];
+    let marker: maplibregl.Marker | null = null;
+    let at = -1;
+    const put = (k: number) => {
+      marker?.remove();
+      const el = document.createElement("div");
+      el.className = "dpi-selected-tag";
+      el.setAttribute("data-selected-tag", "");
+      el.textContent = label;
+      marker = new maplibregl.Marker({ element: el, anchor: spots[k].anchor, offset: spots[k].offset }).setLngLat(lngLat).addTo(map);
+      at = k;
+    };
+    const clashes = () => {
+      if (!marker) return false;
+      const r = marker.getElement().getBoundingClientRect();
+      return [...map.getContainer().querySelectorAll<HTMLElement>(".dpi-dist, .dpi-pin")].some((e) => {
+        const b = e.getBoundingClientRect();
+        return b.width > 0 && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top;
+      });
+    };
+    const settle = () => {
+      if (at >= 0 && !clashes()) return;
+      for (let k = 0; k < spots.length; k++) { put(k); if (!clashes()) return; }
+      put(0);
+    };
+    put(0);
+    let raf = 0;
+    const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(settle); };
+    const mo = new MutationObserver(later);
+    mo.observe(map.getCanvasContainer(), { childList: true });
+    map.on("moveend", later);
+    map.on("idle", later);
+    // The nearby labels are nudged apart a moment after they appear, so look again a few times while they settle.
+    let n = 0;
+    const iv = setInterval(() => { later(); if (++n > 12) clearInterval(iv); }, 700);
+    return () => { map.off("moveend", later); map.off("idle", later); mo.disconnect(); clearInterval(iv); cancelAnimationFrame(raf); marker?.remove(); };
+  }, [cardMode, selected, raw, styleGen, mode]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!cardMode || !map || !styleGen) return;
@@ -1436,7 +1522,7 @@ export default function BuildingMap({
         const r = routes[f.id];
         const tt = tRef.current;
         const kmu = (m: number) => km(m, tt("km"));
-        const kindLabel = tt(kind.label);
+        const kindLabel = tt(facilityLabel(f.id, f.name));
         const timing = r ? tt(routeMode === "walk" ? "{time}, {d} by foot" : "{time}, {d} by road", { time: minutesLabel(r.minutes, routeMode, tt), d: kmu(r.distanceM) }) : null;
         const straight = tt("{d} straight-line", { d: `${f.approx ? "≈ " : ""}${kmu(f.distanceM)}` });
         pin.setAttribute("aria-label", `${kindLabel}: ${f.name}, ${timing ? `${timing}; ` : ""}${straight}${f.approx ? `, ${tt("approximate position")}` : ""}`);
@@ -1453,7 +1539,7 @@ export default function BuildingMap({
         lab.style.setProperty("--c", kind.colour);
         // No route (routing is off, still loading, or none was found): the label sits under the place's pin and says what is
         // known, the straight-line distance. It never shows minutes it does not have.
-        lab.textContent = r ? `${kindLabel} ${minutesLabel(r.minutes, routeMode, tt)} · ${kmu(r.distanceM)}`
+        lab.textContent = r ? `${kindLabel} ${timing}`
           : routingOn && routes[f.id] === null ? `${kindLabel} · ${tt("no route found")} · ${straight}`
           : `${kindLabel} · ${straight}`;
         const baseOffset: [number, number] = r ? [0, 0] : [0, 18];
@@ -1465,6 +1551,9 @@ export default function BuildingMap({
       // Pins and labels that fall on top of each other on a small screen are moved apart (labels only; pins stay on their place).
       const spread = () => {
         const obstacles: Box[] = pinItems.map(({ lngLat }) => { const p = map.project(lngLat); return { x: p.x - 15, y: p.y - 15, w: 30, h: 30 }; });
+        // The selected tower itself (its foot and most of its height on screen), so no label sits on top of it.
+        const foot = map.project([from.lng, from.lat]);
+        obstacles.push({ x: foot.x - 28, y: foot.y - 130, w: 56, h: 150 });
         const boxes: Box[] = labelItems.map(({ marker, el, base, top }) => {
           const p = map.project(marker.getLngLat()); const w = el.offsetWidth, h = el.offsetHeight;
           return { x: p.x - w / 2, y: top ? p.y + base[1] : p.y - h / 2, w, h };
@@ -1644,17 +1733,19 @@ export default function BuildingMap({
           <p className="mt-1.5 text-[11px] text-[#0f2742]/55">{t("Ranked by sales in the last 12 months. Source: Dubai Land Department.")}</p>
         </section>
       )}
-      {cardMode && !inCommunities && mapFilter && (
-        <div role="status" className="absolute start-1/2 top-14 z-20 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-cyan-300/60 bg-slate-900/90 py-1.5 ps-4 pe-1.5 text-xs text-white shadow-lg backdrop-blur rtl:translate-x-1/2 max-md:start-16 max-md:max-w-[calc(100%-5rem)] max-md:translate-x-0 max-md:rtl:translate-x-0 md:top-16">
-          <span className="min-w-0 truncate font-semibold">{mapFilter.state === "ok" ? filterLabel(parseFilter(mapFilter.key)!, t, mapFilter.label) : mapFilter.label}</span>
-          {mapFilter.state === "ok" && <span className="shrink-0 text-slate-300">{filterSlugs ? t(filterSlugs.length === 1 ? "{n} building" : "{n} buildings", { n: filterSlugs.length }) : t("no buildings found")}</span>}
+      {cardMode && !inCommunities && (
+        <AskMap status={mapFilter && (
+        <div role="status" className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-cyan-300/60 bg-slate-900/90 py-1.5 ps-4 pe-1.5 text-xs text-white shadow-lg backdrop-blur">
+          <span className="min-w-0 truncate font-semibold">{mapFilter.state === "ok" ? filterLabel(parseFilter(mapFilter.key)!, t, mapFilter.label || undefined) : mapFilter.label}</span>
+          {mapFilter.state === "ok" && <span className="shrink-0 text-slate-100">{filterSlugs ? t(filterSlugs.length === 1 ? "{n} building" : "{n} buildings", { n: filterSlugs.length }) : t("no buildings found")}</span>}
           <button type="button" onClick={clearFilter} className="shrink-0 rounded-full bg-white/15 px-3 py-1 font-semibold hover:bg-white/25">{t("Clear")}</button>
         </div>
+        )} />
       )}
       {cardMode && !inCommunities && forYou && (
         <ForYouPanel features={raw?.features.map((f) => f.properties) ?? []} currency={currency} periodEnd={raw?.meta?.periodEnd ?? null} onPick={(slug) => select(slug)} onClose={() => setForYou(false)} />
       )}
-      {cardMode && !inCommunities && thinned && !selected && (
+      {cardMode && !inCommunities && thinned && !selected && !filterSlugs && (
         <p role="status" className="pointer-events-none absolute inset-x-0 bottom-[5.25rem] z-10 flex justify-center px-2 md:bottom-[4.5rem]">
           <span className="rounded-full bg-[var(--panel)]/95 px-3 py-1 text-xs text-[var(--muted)] shadow-md backdrop-blur">{t("Showing the busiest buildings (10+ sales). Zoom in to see all.")}</span>
         </p>

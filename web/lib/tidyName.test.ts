@@ -13,4 +13,9 @@ describe("tidyName", () => {
     expect(tidyName("DAMAC Hills")).toBe("DAMAC Hills");
     expect(tidyName("Dubai Marina")).toBe("Dubai Marina");
   });
+  it("keeps acronyms and initials in shouted names", () => {
+    expect(tidyName("DAMAC")).toBe("DAMAC");
+    expect(tidyName("L.L.C")).toBe("L.L.C");
+    expect(tidyName("NAVITAS (E)")).toBe("Navitas (E)");
+  });
 });

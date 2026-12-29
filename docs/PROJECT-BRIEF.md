@@ -47,8 +47,9 @@ Why people pick us over others:
 8. **Repos.** Commit only to `Some_project`. `osp-crm` is read-only reference.
 
 ## Do not build
-AI forecasts or price predictions, an opaque score, listing feeds or scraped asking prices, a free-text
-chatbot, user accounts, unit-level data, short-term rental data, demographics, school rankings of our own.
+AI forecasts or price predictions, an opaque score, listing feeds or scraped asking prices,
+a free-text chatbot that writes its own answers (the map's ask box only picks fixed moves and shows our figures,
+approved 29 Dec 2026), user accounts, unit-level data, short-term rental data, demographics, school rankings of our own.
 
 ## Current order of work (details in `docs/plan/ROADMAP.md`)
 1. Foundations: VPS backups and safety, positions re-run, phone layout bug, fast cached pages with Arabic URLs.

@@ -39,3 +39,20 @@ describe("dedupePlaces, same place held twice", () => {
     ])).toHaveLength(2);
   });
 });
+
+describe("dedupePlaces, same school under two spellings", () => {
+  it("shows Victory Heights once when one source adds 'Primary' or '- Dubai'", () => {
+    const r = dedupePlaces([
+      { name: "Victory Heights Primary School", distance_m: 1900, category: "school", subcategory: "school" },
+      { name: "Victory Heights School - Dubai", distance_m: 1300, category: "school", subcategory: "school" },
+      { name: "Victory Heights", distance_m: 1400, category: "school", subcategory: "school" },
+    ]);
+    expect(r.map((p) => p.distance_m)).toEqual([1300]);
+  });
+  it("keeps two different schools", () => {
+    expect(dedupePlaces([
+      { name: "Dubai British School", distance_m: 900, category: "school", subcategory: "school" },
+      { name: "Dubai American Academy", distance_m: 1100, category: "school", subcategory: "school" },
+    ])).toHaveLength(2);
+  });
+});

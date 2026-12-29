@@ -27,10 +27,10 @@ export default async function SiteHeader() {
         <nav aria-label={t("Main")} className="ms-4 hidden md:block">
           <NavLinks items={MAIN_NAV} className="flex items-center gap-5 text-sm" linkClassName="whitespace-nowrap py-2" />
         </nav>
-        <div className="ms-auto hidden items-center gap-2 md:flex">
+        <div className="ms-auto hidden min-w-0 flex-1 items-center justify-end gap-2 md:flex">
           {CURRENCY_SWITCH_ENABLED && <CurrencySwitcher initialCurrency={currency} />}
           <LangSwitch />
-          <div className="w-56 lg:w-72"><SearchBox variant="quiet" placeholder={t("Search a building or area")} /></div>
+          <div className="w-full min-w-0 max-w-56 lg:max-w-72"><SearchBox variant="quiet" placeholder={t("Search")} /></div>
         </div>
         <div className="ms-auto md:hidden">
           <MobileNav>

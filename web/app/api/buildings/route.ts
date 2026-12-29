@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { hasDatabase } from "@/lib/db";
 import type { MapBuildingProps } from "@/lib/mapMetrics";
 import { buildingCounts, dataFreshness, mapBuildings } from "@/lib/queries";
-import { change } from "@/lib/stats";
+import { buildingChange } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +28,7 @@ export async function GET() {
             yield: r.yield == null ? null : Math.round(r.yield * 10000) / 10000,
             price: round(r.price, 1000),
             rent: round(r.rent, 100),
-            change: (() => { const c = change(r.psf, r.prev_psf); return c == null ? null : Math.round(c * 1000) / 1000; })(),
+            change: (() => { const c = buildingChange(r.psf, r.prev_psf, r.sales); return c == null ? null : Math.round(c * 1000) / 1000; })(),
             sales: r.sales,
             rentLevel: r.rent_level,
             approx: r.approx,
